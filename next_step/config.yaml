@@ -1,0 +1,33 @@
+# Post-discharge next steps: every setting in one place. Every file in next_step/ reads from here.
+
+# A discharge is an inpatient claim (channel IP). A readmission is another IP claim
+# for the same member within this many days.
+readmit_days: 30
+
+# Look-back window for member history, in days before the discharge
+history_days: 365
+
+# Calls a transitional care nurse can make in a day: the worklist size, and the k in precision@k
+worklist_size: 25
+
+# Features the readmission model uses. Each is a column of warehouse.discharges().
+features:
+  - age
+  - prior_ip_stays        # inpatient stays in the look-back window
+  - prior_claims          # all medical claims in the look-back window
+  - rx_fills              # pharmacy fills in the look-back window
+  - allowed_amount        # cost of this stay
+  - risk_score            # dim_member.ra_mm, the member's risk adjustment score
+  - deprivation_index     # dim_member.wisconsin_area_deprivation_index
+
+# Discharges on or after this date are the "new" ones on the worklist. Earlier ones train the model.
+worklist_from: "2025-10-01"
+
+# Past discharges on or after this date are held out: the model never trains on them, and its
+# performance is measured on them. Earlier ones train the model.
+holdout_from: "2025-04-01"
+
+# The agent that drafts next steps
+agent:
+  model: claude-haiku-5-5
+  max_steps: 5
