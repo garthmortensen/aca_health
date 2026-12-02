@@ -1,0 +1,13 @@
+# Dependencies for the hosted app (Streamlit Community Cloud reads this file because it sits
+# next to the entrypoint, next_step/app.py). The pipeline scripts use the repo's pyproject.toml.
+# The hosted app never calls Claude: next steps are drafted ahead of time into data/drafts.json.
+streamlit>=1.67.0
+duckdb>=2.0.0
+pandas>=2.3.3
+pyyaml>=6.0.2
+# Pinned: data/model.joblib was saved with this version and may not load with another
+scikit-learn==1.9.1
+joblib>=1.6.0
+langchain>=1.5.2
+langchain-anthropic>=1.7.13
+langgraph>=1.2.24
