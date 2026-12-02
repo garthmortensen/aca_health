@@ -15,6 +15,9 @@ Run from the repo root:
 """
 import os
 import sys
+import time
+import uuid
+from datetime import datetime, timedelta
 
 import pandas as pd
 import streamlit as st
@@ -32,6 +35,21 @@ REACHED = "Reached member"
 DECLINED = "Member declined to talk"
 OUTCOMES = [REACHED, "Left voicemail", "No answer", "Wrong or disconnected number", DECLINED]
 SPOKE = {REACHED, DECLINED}   # someone spoke to the nurse, so there is a conversation to describe
+# Every keyboard shortcut, in one place: the buttons use the keys, the Shortcuts page lists them
+SHORTCUTS = {"call": "Alt+S", "tab_next": "Alt+N", "tab_prev": "Alt+P", "submit": "Ctrl+Enter",
+             "member_next": "Alt+Shift+N", "member_prev": "Alt+Shift+P"}
+WRONG = "Wrong or disconnected number"
+FINAL = {REACHED, DECLINED, WRONG}   # the call is finished. Voicemails and missed calls stay on the list to retry
+# One-click phrases for the notes, by outcome, so the nurse types less
+OUTCOME_CHIPS = {
+    REACHED: ["Spoke with member", "Spoke with caregiver", "Follow-up visit booked", "Medications reviewed"],
+    "Left voicemail": ["Left voicemail with callback number", "Voicemail box full"],
+    "No answer": ["Rang with no voicemail", "Line busy"],
+    WRONG: ["Number disconnected", "Wrong person answered", "Need updated contact info"],
+    DECLINED: ["Busy, asked to call another time", "Asked not to be called again"],
+}
+NEXT_TIME_CHIPS = ["Prefers morning calls", "Prefers afternoon calls", "Wants a family member on the line",
+                   "Speak slowly and clearly", "Prefers a language other than English"]
 # How the conversation went, in behavior words rather than labels for the person
 DEMEANORS = ["Warm and cooperative", "Neutral", "Guarded or frustrated", "Upset or angry"]
 # Reasons the nurse can pick under "Was this call needed?", by answer
@@ -78,7 +96,8 @@ def worklist() -> pd.DataFrame:
     """Recent discharges, riskiest first, one nurse's day of calls."""
     m = current_model()
     top = model.worklist(m, discharges())
-    return top.assign(why=[", ".join(model.why(m, row)) for _, row in top.iterrows()])
+    return top.assign(why=[", ".join(model.why(m, row)) for _, row in top.iterrows()],
+                      rank=range(1, len(top) + 1))            # #1 is the riskiest. Fixed for the day
 
 
 def risk_background(risks: pd.Series) -> list[str]:
@@ -96,14 +115,17 @@ def risk_background(risks: pd.Series) -> list[str]:
 
 def save_feedback(d: pd.Series, answers: list[dict], call: dict, nurse: str) -> None:
     """One feedback row per drafted step. The call-level answers repeat on every row."""
+    call_id = str(uuid.uuid4())
     with connect() as conn:
         for a in answers:
             conn.execute("""insert into feedback (claim_id, member_id, step, action, reason, note, outcome, outcome_note,
-                                                   demeanor, demeanor_note, reached, done, call_needed, needed_reasons, needed_note, nurse)
-                            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                                   demeanor, demeanor_note, reached, done, call_needed, needed_reasons, needed_note,
+                                                   nurse, call_id, call_seconds)
+                            values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                          [d["claim_id"], d["member_id"], a["step"], a["action"], a["reason"], a["note"],
                           call["outcome"], call["outcome_note"], call["demeanor"], call["demeanor_note"],
-                          call["outcome"] == REACHED, a["done"], call["call_needed"], call["needed_reasons"], call["needed_note"], nurse])
+                          call["outcome"] == REACHED, a["done"], call["call_needed"], call["needed_reasons"], call["needed_note"],
+                          nurse, call_id, call.get("call_seconds")])
 
 
 def over_time() -> None:
@@ -202,14 +224,70 @@ def last_contact(member_id: str) -> str | None:
     return text
 
 
+def best_time(member_id: str) -> str | None:
+    """When the member prefers to be called, from the notes nurses left last time."""
+    found = rows("""select demeanor_note from feedback where member_id = $id and demeanor_note ilike '%prefers%'
+                    order by recorded_at desc limit 1""", {"id": member_id})
+    return found[0]["demeanor_note"] if found else None
+
+
+def call_timer(key: str) -> None:
+    """Start and end the call. The talk time is saved with the call results."""
+    start, end = f"call_start_{key}", f"call_end_{key}"
+    ss = st.session_state
+    if start not in ss:
+        if st.button("Start call", icon=":material/call:", key=f"start_{key}", shortcut=SHORTCUTS["call"], width="stretch",
+                     help=f"Starts the call timer. Shortcut: {SHORTCUTS['call']}"):
+            ss[start] = time.time()
+            st.rerun()
+        return
+    seconds = int(ss.get(end, time.time()) - ss[start])
+    label = f"{'Call ended' if end in ss else 'On call'} · {seconds // 60:02d}:{seconds % 60:02d}"
+    if end in ss:
+        st.button(label, key=f"ended_{key}", disabled=True, width="stretch")
+    elif st.button(f"End call · {label}", icon=":material/call_end:", type="primary", key=f"end_{key}",
+                   shortcut=SHORTCUTS["call"], width="stretch", help=f"Stops the call timer. Shortcut: {SHORTCUTS['call']}"):
+        ss[end] = time.time()
+        st.rerun()
+
+
+@st.fragment(run_every=1)
+def live_timer(key: str) -> None:
+    """Redraws the timer every second without rerunning the rest of the page."""
+    call_timer(key)
+
+
+def timed_minutes(key: str) -> int | None:
+    """Whole minutes on the call timer once the call has ended, for the nurse to confirm. At least 1."""
+    ss = st.session_state
+    if f"call_start_{key}" in ss and f"call_end_{key}" in ss:
+        return max(1, round((ss[f"call_end_{key}"] - ss[f"call_start_{key}"]) / 60))
+    return None
+
+
+def call_time_section(key: str, call: dict) -> None:
+    """How long the call took. Filled from the timer if it was used; otherwise the nurse enters it."""
+    timed = timed_minutes(key)
+    minutes = st.number_input("Call length (minutes)", min_value=0, max_value=240, value=timed, step=1,
+                              key=f"minutes_{key}_{timed}", placeholder="Enter the minutes on the call",
+                              help="Filled in from the call timer. Change it if the timer was off." if timed else None)
+    st.caption("Saved with the call, for workload reporting. It is never used to rank members or train the model.")
+    call["call_seconds"] = None if minutes is None else int(minutes) * 60
+
+
 def member_header(d: pd.Series) -> None:
-    """Who the nurse is calling, at a glance."""
+    """Who the nurse is calling, how to reach them, and the call timer."""
     with st.container(border=True):
-        name, discharged, stay, risk = st.columns([2, 1, 3, 1])
-        name.metric("Member", d["member_name"])
+        name, phone, discharged, stay, risk = st.columns([2, 2, 1, 3, 1])
+        name.metric("Member", f"#{d['rank']} {d['member_name']}")
+        with phone:
+            st.markdown(f"**Phone**  \n### [{d['phone']}](tel:{''.join(c for c in str(d['phone']) if c.isdigit())})")
+            if best := best_time(d["member_id"]):
+                st.caption(f"Best time: {best}")
         discharged.metric("Discharged", d["discharge_date"])
         stay.metric("Reason for stay", d["reason_for_stay"])
         risk.metric("Modeled risk", f"{d['risk']:.1%}")
+        live_timer(d["claim_id"])
 
 
 def prep_notices(d: pd.Series, saved: dict) -> None:
@@ -235,11 +313,25 @@ def checklist(d: pd.Series, draft: list[dict]) -> list[dict]:
     return plan
 
 
-def outcome_section(key: str) -> dict:
-    """How the call went."""
-    outcome = st.radio("How did the call go?", OUTCOMES, horizontal=True, key=f"outcome_{key}")
-    return {"outcome": outcome, "demeanor": None, "demeanor_note": None,
-            "outcome_note": st.text_input("Notes on the call (optional)", key=f"outcome_note_{key}") or None}
+def notes(label: str, chips: list[str], key: str, placeholder: str = "") -> str | None:
+    """One-click phrases plus a free-text box. Saved together, separated by semicolons."""
+    picked = st.pills(label, chips, selection_mode="multi", key=f"{key}_chips")
+    typed = st.text_input("Anything else (optional)", key=key, placeholder=placeholder)
+    return "; ".join(picked + ([typed] if typed else [])) or None
+
+
+def outcome_section(key: str, plan: list[dict]) -> dict:
+    """How the call went, with the kept steps pinned alongside so the nurse need not flip back to prep."""
+    form, pinned = st.columns([3, 2])
+    with pinned.container(border=True):
+        st.markdown("**Steps to cover on this call**")
+        for p in plan:
+            if p["keep"]:
+                st.markdown(f"- {p['step']}")
+    with form:
+        outcome = st.radio("How did the call go?", OUTCOMES, index=None, key=f"outcome_{key}")
+        note = notes("Notes on the call (optional)", OUTCOME_CHIPS.get(outcome, []), f"outcome_note_{key}") if outcome else None
+    return {"outcome": outcome, "outcome_note": note, "demeanor": None, "demeanor_note": None}
 
 
 def demeanor_section(key: str, call: dict) -> None:
@@ -250,13 +342,18 @@ def demeanor_section(key: str, call: dict) -> None:
                                 key=f"demeanor_{key}")
     st.caption("Describe how the conversation went, not who the person is. It helps the next nurse prepare. "
                "It is never used to rank members or decide care, and it is part of the member's record.")
-    call["demeanor_note"] = st.text_input("What would help next time? (optional)", key=f"demeanor_note_{key}",
-                                          placeholder="e.g. prefers morning calls, wants a family member on the line") or None
+    call["demeanor_note"] = notes("What would help next time? (optional)", NEXT_TIME_CHIPS, f"demeanor_note_{key}")
 
 
 def steps_section(key: str, plan: list[dict], reached: bool) -> list[dict]:
     """What happened to each step: done or not for kept steps, why for dropped ones. One box per step."""
+    if not reached:
+        st.info("The member was not reached, so no step was attempted. You can skip this tab.")
     st.caption(STEP_IMPACT)
+    if reached and st.button("Mark all kept steps done", key=f"all_done_{key}"):
+        for i, p in enumerate(plan):
+            if p["keep"]:
+                st.session_state[f"done_{key}_{i}"] = True
     answers = []
     for i, p in enumerate(plan):
         k = f"{key}_{i}"
@@ -275,10 +372,13 @@ def steps_section(key: str, plan: list[dict], reached: bool) -> list[dict]:
     return answers
 
 
-def needed_section(key: str, reached: bool) -> dict:
+def needed_section(key: str, outcome: str | None) -> dict:
     """Was this call needed? The label the model learns from, asked only when the member was reached."""
     out = {"call_needed": None, "needed_reasons": None, "needed_note": None}
-    if not reached:
+    if outcome is None:
+        st.warning("Pick how the call went on **2 · Call outcome** first.")
+        return out
+    if outcome != REACHED:
         st.info(NEEDED_IMPACT[None])
         return out
     choice = st.radio("Was this call needed?", ["Yes", "No"], index=None, horizontal=True, key=f"needed_{key}")
@@ -291,77 +391,150 @@ def needed_section(key: str, reached: bool) -> dict:
     return out
 
 
-def submit(d: pd.Series, answers: list[dict], call: dict, button) -> None:
-    """Check the answers, resume the agent, save the feedback."""
-    st.caption(f"Submitting as {NURSE}")
-    if button:
-        if call["outcome"] == REACHED and call["call_needed"] is None:
-            st.error("Answer whether the call was needed. It is the label the model learns from.")
-            return
-        agent.finish(d["claim_id"], {"steps": answers, **call})
-        save_feedback(d, answers, call, NURSE)
-        st.session_state.drafts.pop(d["claim_id"])
-        st.success("Saved. Retrain the model from the Model tab to use it.")
-
+# ---- The guided tabs. A tab's name gets a check mark once its required answers are in.
 
 TABS = ["1 · Prep", "2 · Call outcome", "3 · Steps", "4 · Wrap up"]
 
 
-def go(tabs_key: str, label: str) -> None:
-    st.session_state[tabs_key] = label
+def tab_done(key: str) -> list[bool]:
+    """Which tabs are complete, from the answers given so far (read from session state)."""
+    ss = st.session_state
+    outcome = ss.get(f"outcome_{key}")
+    seen = ss.get(f"seen_{key}", 0)                       # the furthest tab the nurse has opened
+    return [seen > 0,
+            outcome is not None,
+            outcome is not None and (outcome != REACHED or seen > 2),
+            outcome is not None and (outcome != REACHED or ss.get(f"needed_{key}") is not None)]
 
 
-def tab_buttons(key: str, i: int, last=None) -> bool:
-    """Previous and Next at the bottom of tab i. On the last tab, Next is replaced by Submit."""
-    tabs_key = f"tabs_{key}"
+def go(key: str, i: int) -> None:
+    st.session_state[f"tabs_{key}"] = TABS[i]
+
+
+def tab_buttons(key: str, i: int, current: int, skip_steps: bool, ready: bool) -> bool:
+    """Previous and Next at the bottom of tab i; Submit on the last. Shortcuts work on the open tab only."""
+    keys = i == current
     back, forward = st.columns(2)
     if i > 0:
-        back.button("← Previous", key=f"prev_{key}_{i}", on_click=go, args=(tabs_key, TABS[i - 1]), width="stretch")
+        to = 1 if skip_steps and i == 3 else i - 1
+        back.button(f"← {TABS[to]}", key=f"prev_{key}_{i}", on_click=go, args=(key, to), width="stretch",
+                    shortcut=SHORTCUTS["tab_prev"] if keys else None, help=f"Shortcut: {SHORTCUTS['tab_prev']}")
     if i < len(TABS) - 1:
-        forward.button("Next →", key=f"next_{key}_{i}", on_click=go, args=(tabs_key, TABS[i + 1]), width="stretch")
+        to = 3 if skip_steps and i == 1 else i + 1
+        forward.button(f"{TABS[to]} →", key=f"next_{key}_{i}", on_click=go, args=(key, to), type="primary", width="stretch",
+                       shortcut=SHORTCUTS["tab_next"] if keys else None, help=f"Shortcut: {SHORTCUTS['tab_next']}")
         return False
-    return forward.button("Submit", type="primary", key=f"submit_{key}", width="stretch")
+    return forward.button("Submit", type="primary", key=f"submit_{key}", width="stretch", disabled=not ready,
+                          shortcut=SHORTCUTS["submit"] if keys and ready else None, help=f"Shortcut: {SHORTCUTS['submit']}")
 
 
 def call_form(d: pd.Series, saved: dict, draft: list[dict]) -> None:
-    """One stage at a time, in tabs, so each screen is short. Every tab ends in Previous and Next; the last has Submit."""
-    key = d["claim_id"]
-    prep, outcome, steps, wrap = st.tabs(TABS, key=f"tabs_{key}", on_change="rerun")
+    """One stage at a time, in tabs. Each ends in Previous and Next; the last has Submit. When the member
+    was not reached there are no steps to record, so Next skips straight from the call outcome to Wrap up."""
+    key, ss = d["claim_id"], st.session_state
+    tabs_key = f"tabs_{key}"
+    current = next((i for i, t in enumerate(TABS) if ss.get(tabs_key, TABS[0]).startswith(t)), 0)
+    ss[f"seen_{key}"] = max(ss.get(f"seen_{key}", 0), current)
+    complete = tab_done(key)
+    labels = [f"{t} ✓" if ok else t for t, ok in zip(TABS, complete)]
+    ss[tabs_key] = labels[current]
+    prep, outcome, steps, wrap = st.tabs(labels, key=tabs_key, on_change="rerun")
+
     with prep:
         prep_notices(d, saved)
         plan = checklist(d, draft)
-        tab_buttons(key, 0)
+        tab_buttons(key, 0, current, False, False)
     with outcome:
-        call = outcome_section(key)
-        tab_buttons(key, 1)
+        call = outcome_section(key, plan)
     reached = call["outcome"] == REACHED
+    skip = call["outcome"] is not None and not reached
+    with outcome:
+        tab_buttons(key, 1, current, skip, False)
     with steps:
         answers = steps_section(key, plan, reached)
-        tab_buttons(key, 2)
+        tab_buttons(key, 2, current, skip, False)
     with wrap:
+        call_time_section(key, call)
         demeanor_section(key, call)
-        call |= needed_section(key, reached)
-        submit(d, answers, call, tab_buttons(key, 3))
+        call |= needed_section(key, call["outcome"])
+        ready = call["outcome"] is not None and (not reached or call["call_needed"] is not None)
+        st.caption(f"Submitting as {NURSE}" if ready else "Answer the questions above to submit.")
+        if tab_buttons(key, 3, current, skip, ready):
+            submit(d, answers, call)
 
 
-# ---- Pages. The call list is the index; a member's call page is opened from it; the model has its own page.
-# The member is carried in the URL (?member=<claim_id>), so a member's page can be bookmarked or shared.
+def submit(d: pd.Series, answers: list[dict], call: dict) -> None:
+    """Resume the agent, save the feedback with the talk time, and move on to the next member."""
+    agent.finish(d["claim_id"], {"steps": answers, **call})
+    save_feedback(d, answers, call, NURSE)
+    st.session_state.toast = f"Saved the call to {d['member_name']}. Retrain the model from the Model tab to use it."
+    work = worklist()
+    status = call_status()
+    nxt = next_claim(work, d["claim_id"], skipped(work, status))
+    st.switch_page(PAGES["member"], query_params={"member": nxt}) if nxt else st.switch_page(PAGES["worklist"])
 
-def done_claims() -> set[str]:
-    """Discharges with a submitted call result."""
-    return {r["claim_id"] for r in rows("select distinct claim_id from feedback where outcome is not null")}
+
+# ---- Call status: what has happened to each member on the list. Drives the badges and the order.
+
+def call_status() -> dict:
+    """Per discharge: attempts by outcome, a pending callback, and the member's last demeanor."""
+    attempts = rows("""select claim_id, outcome, count(distinct coalesce(call_id, recorded_at::date::varchar)) as n
+                       from feedback where outcome is not null group by all""")
+    callbacks = rows("""select claim_id, callback_at from callback
+                        qualify row_number() over (partition by claim_id order by recorded_at desc) = 1""")
+    demeanor = rows("""select member_id, demeanor from feedback where demeanor is not null
+                       qualify row_number() over (partition by member_id order by recorded_at desc) = 1""")
+    out = {"attempts": {}, "callback": {c["claim_id"]: c["callback_at"] for c in callbacks},
+           "demeanor": {r["member_id"]: r["demeanor"] for r in demeanor}}
+    for a in attempts:
+        out["attempts"].setdefault(a["claim_id"], {})[a["outcome"]] = a["n"]
+    return out
+
+
+def done_claims(status: dict) -> set[str]:
+    """Discharges whose call is finished: reached, declined or a wrong number. Voicemails and missed
+    calls stay on the list to try again."""
+    return {c for c, a in status["attempts"].items() if FINAL & set(a)}
+
+
+def snoozed(status: dict) -> set[str]:
+    """Discharges with a callback set for later."""
+    now = datetime.now()
+    return {c for c, at in status["callback"].items() if at > now}
+
+
+def skipped(work: pd.DataFrame, status: dict) -> set[str]:
+    return done_claims(status) | snoozed(status)
+
+
+def badges(r: pd.Series, status: dict) -> str:
+    """Small colored labels for the card: what happened so far, and what to expect."""
+    out, tried = [], status["attempts"].get(r["claim_id"], {})
+    if FINAL & set(tried):
+        out.append(f":green-badge[:material/check: {next(iter(FINAL & set(tried)))}]")
+    for outcome, label in [("Left voicemail", "Voicemail"), ("No answer", "No answer")]:
+        if n := tried.get(outcome):
+            out.append(f":blue-badge[{label} ×{n}]")
+    if (at := status["callback"].get(r["claim_id"])) and at > datetime.now():
+        out.append(f":violet-badge[:material/schedule: Callback {at:%a %-I:%M %p}]")
+    if (dem := status["demeanor"].get(r["member_id"])) in DEMEANORS[2:]:
+        out.append(f":orange-badge[Last call: {dem.lower()}]")
+    return " ".join(out)
 
 
 def progress(work: pd.DataFrame, done: set[str]) -> str:
     return f"{len(done & set(work['claim_id']))} of {len(work)} calls done"
 
 
-def next_claim(work: pd.DataFrame, claim_id: str, done: set[str], step: int = 1) -> str | None:
-    """The nearest member not called yet: down the list (step=1) or up it (step=-1), wrapping around."""
+def next_claim(work: pd.DataFrame, claim_id: str, skip: set[str], step: int = 1) -> str | None:
+    """The nearest member still to call: down the list (step=1) or up it (step=-1), wrapping around."""
     order = list(work["claim_id"])[::step]
     i = order.index(claim_id)
-    return next((c for c in order[i + 1:] + order[:i] if c not in done), None)
+    return next((c for c in order[i + 1:] + order[:i] if c not in skip), None)
 
+
+# ---- Pages. The call list is the index; a member's call page is opened from it; the model has its own page.
+# The member is carried in the URL (?member=<claim_id>), so a member's page can be bookmarked or shared.
 
 def current_member(work: pd.DataFrame) -> pd.Series | None:
     found = work[work["claim_id"] == st.query_params.get("member")]
@@ -376,62 +549,108 @@ def member_detail(d: pd.Series) -> None:
         st.warning(f"No next steps drafted for this member yet. Only the top {CONFIG['predraft_size']} are drafted "
                    "ahead of time. Run `python -m next_step.predraft`.")
         return
-    if d["claim_id"] not in st.session_state.drafts:
+    if not agent.paused(d["claim_id"]):
         discharge = {**d[["claim_id", "member_id", "reason_for_stay", "discharge_date"]].to_dict(), "risk": float(d["risk"])}
-        st.session_state.drafts[d["claim_id"]] = agent.start(discharge, saved["steps"])
-    call_form(d, saved, st.session_state.drafts[d["claim_id"]])
+        agent.start(discharge, saved["steps"])
+    call_form(d, saved, agent.paused(d["claim_id"]).values["draft"])
 
 
 def open_member(claim_id: str) -> None:
     st.switch_page(PAGES["member"], query_params={"member": claim_id})
 
 
-def member_nav(work: pd.DataFrame, d: pd.Series, done: set[str]) -> None:
-    """Previous member, where this member is in the call list, and next member."""
-    back, where, forward = st.columns([1, 2, 1])
-    if (prev := next_claim(work, d["claim_id"], done, -1)) and back.button("← Previous member", width="stretch"):
+def call_back_later(d: pd.Series, work: pd.DataFrame, status: dict) -> None:
+    """Snooze this member: they drop to the bottom of the list until the callback time."""
+    with st.popover("Call back later", icon=":material/schedule:", width="stretch"):
+        now = datetime.now()
+        tomorrow = (now + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+        choices = {"In 1 hour": now + timedelta(hours=1), "In 2 hours": now + timedelta(hours=2),
+                   "Tomorrow 9 AM": tomorrow}
+        pick = st.radio("When?", list(choices), key=f"cb_pick_{d['claim_id']}")
+        if st.button("Save and go to next member", type="primary", key=f"cb_save_{d['claim_id']}"):
+            with connect() as conn:
+                conn.execute("insert into callback (claim_id, callback_at, nurse) values (?, ?, ?)",
+                             [d["claim_id"], choices[pick], NURSE])
+            st.session_state.toast = f"Will call {d['member_name']} back: {choices[pick]:%a %-I:%M %p}."
+            nxt = next_claim(work, d["claim_id"], skipped(work, status) | {d["claim_id"]})
+            open_member(nxt) if nxt else st.switch_page(PAGES["worklist"])
+
+
+def member_nav(work: pd.DataFrame, d: pd.Series, status: dict) -> None:
+    """Previous member, where this member is in the call list, call back later, and next member."""
+    skip = skipped(work, status)
+    back, where, later, forward = st.columns([2, 3, 2, 2], vertical_alignment="center")
+    if (prev := next_claim(work, d["claim_id"], skip, -1)) and back.button(
+            "← Previous member", width="stretch", shortcut=SHORTCUTS["member_prev"], help=f"Shortcut: {SHORTCUTS['member_prev']}"):
         open_member(prev)
     position = list(work["claim_id"]).index(d["claim_id"]) + 1
-    where.markdown(f"<div style='text-align:center'>Member {position} of {len(work)} · {progress(work, done)}</div>",
-                   unsafe_allow_html=True)
-    if (nxt := next_claim(work, d["claim_id"], done)) and forward.button("Next member →", width="stretch"):
+    where.markdown(f"<div style='text-align:center'>Member {position} of {len(work)} · "
+                   f"{progress(work, done_claims(status))}</div>", unsafe_allow_html=True)
+    with later:
+        call_back_later(d, work, status)
+    if (nxt := next_claim(work, d["claim_id"], skip)) and forward.button(
+            "Next member →", width="stretch", shortcut=SHORTCUTS["member_next"], help=f"Shortcut: {SHORTCUTS['member_next']}"):
         open_member(nxt)
 
 
-# Top navigation; the call list is cards with an Open button
-
 def card_worklist() -> None:
-    work, done = worklist(), done_claims()
+    """The call list: one card per member. Members with a callback set for later move to the bottom."""
+    work, status = worklist(), call_status()
+    done, later = done_claims(status), snoozed(status)
     st.subheader("Today's call list")
-    n = len(done & set(work["claim_id"]))
-    st.progress(n / len(work), text=progress(work, done))
-    colors = risk_background(work["risk"])
-    for (_, r), color in zip(work.iterrows(), colors):
+    st.progress(len(done & set(work["claim_id"])) / len(work), text=progress(work, done))
+    colors = dict(zip(work["claim_id"], risk_background(work["risk"])))
+    ordered = pd.concat([work[~work["claim_id"].isin(later)], work[work["claim_id"].isin(later)]])
+    for _, r in ordered.iterrows():
         with st.container(border=True):
-            who, risk, go = st.columns([6, 1, 1], vertical_alignment="center")
+            who, risk, go_ = st.columns([6, 1, 1], vertical_alignment="center")
             mark = "✓ " if r["claim_id"] in done else ""
-            who.markdown(f"**{mark}{r['member_name']}** · {r['discharge_date']} · {r['reason_for_stay']}  \n"
-                         f":gray[{r['why']}]")
-            risk.markdown(f"<span style='{color};padding:4px 10px;border-radius:12px'>{r['risk']:.1%}</span>",
+            who.markdown(f"**{mark}#{r['rank']} {r['member_name']}** · {r['discharge_date']} · {r['reason_for_stay']}  \n"
+                         f"{badges(r, status)}  \n:gray[{r['why']}]")
+            risk.markdown(f"<span style='{colors[r['claim_id']]};padding:4px 10px;border-radius:12px'>{r['risk']:.1%}</span>",
                           unsafe_allow_html=True)
-            if go.button("Open →", key=f"open_{r['claim_id']}", width="stretch"):
+            if go_.button("Open →", key=f"open_{r['claim_id']}", width="stretch"):
                 open_member(r["claim_id"])
 
 
 def card_member() -> None:
-    work, done = worklist(), done_claims()
+    work = worklist()
     d = current_member(work)
     if d is None:
         st.page_link(PAGES["worklist"], label="Pick a member from the call list")
         return
-    member_nav(work, d, done)
+    member_nav(work, d, call_status())
     member_detail(d)
+
+
+def shortcuts_page() -> None:
+    """The keyboard shortcuts, for nurses to review and learn."""
+    st.subheader("Keyboard shortcuts")
+    st.caption("Keep your hands on the headset and the keyboard. Hover over any button to see its shortcut. "
+               "Tab shortcuts work on the tab that is open.")
+    k = SHORTCUTS
+    st.table(pd.DataFrame([
+        ("Start or end the call", k["call"], "Member page, starts and stops the call timer"),
+        ("Next tab", k["tab_next"], "Prep, Call outcome, Steps. Skips Steps if the member was not reached"),
+        ("Previous tab", k["tab_prev"], "Call outcome, Steps, Wrap up"),
+        ("Submit the call", k["submit"], "Wrap up tab, once the required answers are in"),
+        ("Next member", k["member_next"], "Member page, the next member still to call"),
+        ("Previous member", k["member_prev"], "Member page, the previous member still to call"),
+    ], columns=["Action", "Shortcut", "Where it works"]).set_index("Action"))
 
 
 PAGES = {"worklist": st.Page(card_worklist, title="Call list", url_path="worklist", default=True),
          "member": st.Page(card_member, title="Member", url_path="member", visibility="hidden"),
-         "model": st.Page(model_tab, title="Model", url_path="model")}
+         "model": st.Page(model_tab, title="Model", url_path="model"),
+         "shortcuts": st.Page(shortcuts_page, title="Shortcuts", url_path="shortcuts")}
 
+# Bigger click targets: nurses often work with one hand on a headset
+st.markdown("""<style>
+  .stButton button, .stLinkButton a, .stPopover button { min-height: 3rem; font-size: 1.05rem; }
+  .stRadio label, .stCheckbox label { font-size: 1.05rem; padding: 0.2rem 0; }
+  .stRadio input, .stCheckbox input { transform: scale(1.3); }
+</style>""", unsafe_allow_html=True)
 st.title("Post-discharge next steps")
-st.session_state.setdefault("drafts", {})
+if msg := st.session_state.pop("toast", None):
+    st.toast(msg, icon=":material/check_circle:")
 st.navigation(list(PAGES.values()), position="top").run()

@@ -61,6 +61,7 @@ A "not needed" label is the one that needs care. It teaches the model to call si
 | `warehouse.py` | Plain SQL, one function per question. No AI. |
 | `model.py` | Train, score, explain (`why()`), and measure precision@k. |
 | `predraft.py` | Drafts next steps ahead of the shift for the top `predraft_size` (30) discharges and saves them to `data/drafts.json`. The app only loads this file. |
+| `seed_demo.py` | Demo call history (voicemails, callbacks, finished calls) so the call list shows badges. Signed "Clara Barton (demo)"; `--remove` deletes it. |
 | `agent.py` | The two-node graph: `draft` (agent with tools) and `review` (pause for the nurse). |
 | `app.py` | The nurse's page (Call list tab) and the model's performance (Model tab). |
 

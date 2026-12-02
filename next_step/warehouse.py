@@ -17,7 +17,7 @@ from next_step.db import CONFIG, connect, rows
 DISCHARGES_SQL = """
 select d.claim_id, d.member_id, strftime(d.claim_date, '%Y-%m-%d') as discharge_date,
        d.ms_drg_description as reason_for_stay, d.diagnosis_code, d.allowed_amount,
-       m.first_name || ' ' || m.last_name as member_name,
+       m.first_name || ' ' || m.last_name as member_name, m.phone,
        date_diff('year', m.date_of_birth, d.claim_date) as age,
        m.ra_mm::double as risk_score,
        m.wisconsin_area_deprivation_index as deprivation_index,

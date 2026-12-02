@@ -2,6 +2,7 @@
 
   dw          a snapshot of the warehouse tables, copied by next_step/build_db.py
   feedback    one row per nurse answer, never updated or deleted
+  callback    when a nurse asked to call a member back
 """
 from __future__ import annotations
 
@@ -33,6 +34,18 @@ create table if not exists feedback (
     call_needed   boolean,                   -- the nurse's label for the model. null if not reached: no label
     needed_reasons varchar[],                 -- picked reasons the call was or was not needed
     needed_note   varchar,                   -- free text: anything else about why
+    nurse         varchar,
+    call_id       varchar,                   -- one submitted call; its step rows share it
+    call_seconds  integer,                   -- talk time from the call timer, if it was started
+    recorded_at   timestamptz not null default current_timestamp
+);
+"""
+
+# "Call back later": the nurse snoozes a member until a time. The latest row per discharge wins.
+CALLBACK_DDL = """
+create table if not exists callback (
+    claim_id      varchar     not null,
+    callback_at   timestamp   not null,
     nurse         varchar,
     recorded_at   timestamptz not null default current_timestamp
 );

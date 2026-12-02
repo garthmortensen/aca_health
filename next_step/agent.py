@@ -103,6 +103,13 @@ graph = (StateGraph(State)
          .compile(checkpointer=MemorySaver()))
 
 
+def paused(claim_id: str):
+    """The graph's saved state if it is waiting for this discharge's nurse, else None.
+    Streamlit reruns and reloads, so the graph is the one record of whether a draft is waiting."""
+    state = graph.get_state({"configurable": {"thread_id": claim_id}})
+    return state if state.next else None
+
+
 def start(discharge: dict, draft: list[dict] | None = None) -> list[dict]:
     """Start the graph for one discharge, using a draft made ahead of time if there is one.
     Returns the draft the nurse will review; the graph then waits for the nurse."""

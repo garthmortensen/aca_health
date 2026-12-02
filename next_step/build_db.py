@@ -12,15 +12,17 @@ import os
 
 import duckdb
 
-from next_step.db import DB_PATH, FEEDBACK_DDL, RUN_DDL
+from next_step.db import CALLBACK_DDL, DB_PATH, FEEDBACK_DDL, RUN_DDL
 from pbm.build_db import postgres_dsn
 
 IP_MEMBERS = "member_id in (select member_id from pg.dw.fct_claim where channel = 'IP')"
 
 TABLES = {
-    "dim_member": f"""select member_id, first_name, last_name, date_of_birth, gender, state,
-                             ra_mm, wisconsin_area_deprivation_index
-                      from pg.dw.dim_member where is_current and {IP_MEMBERS}""",
+    # dw.dim_member has no phone number, so it comes from the staging members table
+    "dim_member": f"""select m.member_id, m.first_name, m.last_name, s.phone, m.date_of_birth, m.gender, m.state,
+                             m.ra_mm, m.wisconsin_area_deprivation_index
+                      from pg.dw.dim_member m left join (select distinct on (member_id) member_id, phone from pg.staging.stg_members) s using (member_id)
+                      where m.is_current and m.{IP_MEMBERS}""",
     "fct_claim": f"""select claim_id, member_id, claim_date, channel, diagnosis_code, ccsr_description,
                             ms_drg_description, provider_specialty, allowed_amount
                      from pg.dw.fct_claim where {IP_MEMBERS}""",
@@ -44,6 +46,7 @@ def build(path: str = DB_PATH) -> None:
 
     conn.execute(FEEDBACK_DDL)
     conn.execute(RUN_DDL)
+    conn.execute(CALLBACK_DDL)
     conn.execute("detach pg")
     conn.close()
     print(f"Wrote {path}")
