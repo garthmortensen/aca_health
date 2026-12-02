@@ -34,8 +34,36 @@ flowchart LR
 1. **Warehouse.** A discharge is an inpatient claim (`dw.fct_claim.channel = 'IP'`). A readmission is another inpatient claim for the same member within 30 days.
 2. **Model.** Logistic regression on age, prior stays, claims, pharmacy fills, cost, risk score and area deprivation. Recent discharges (from `worklist_from` in `config.yaml`) are the call list. Earlier ones train the model.
 3. **Agent.** Ahead of the shift, a LangChain agent reads the member's profile, claims and medications with three warehouse tools and drafts up to 5 steps, each with a reason and the evidence it used. A LangGraph `interrupt()` then pauses it until the nurse answers.
-4. **Nurse.** In **Call prep**, the draft is a checklist: edit a step or untick it to drop it, with no form to submit. In **Call results**, the nurse enters what happened: a form that records whether the member was reached, which steps were done, why steps were dropped, and one label for the model: *was this call needed?*
+4. **Nurse.** See [The nurse's workflow](#the-nurses-workflow). The nurse reviews the draft, makes the call, and records what happened, including one label for the model: *was this call needed?*
 5. **Retrain.** The Model tab's button refits the model on earlier discharges plus the nurse-labelled recent ones. The label is the nurse's answer where there is one, and the warehouse readmission otherwise.
+
+## The nurse's workflow
+
+The app has four pages in a top navbar: **Call list**, a member's page (opened from the list), **Model** and **Shortcuts**.
+
+**Call list.** One card per member, numbered **#1 to #25** by modeled risk (#1 is the riskiest). The number stays with the member all day. Each card shows the risk, colored green to red, the features that pushed it up, and badges for what has happened so far: a finished call, "Voicemail ×2", "No answer ×1", a pending callback, or "Last call: upset or angry". A progress bar counts finished calls. Members snoozed with **Call back later** move to the bottom until their callback time.
+
+**Member page.** The header shows the number and name, the phone number as a click-to-dial link, the best time to call (from earlier notes), the discharge, the reason for the stay, the modeled risk, and a **Start call / End call** timer. Above it: **← Previous member**, where the member sits in the list, **Call back later** (in 1 hour, 2 hours, or tomorrow at 9 AM), and **Next member →**. Previous and Next skip members already finished or snoozed.
+
+The call itself is four guided tabs. Each ends in Previous and Next buttons, and a tab's name gets a ✓ once its required answers are in.
+
+| Tab | What the nurse does |
+| --- | --- |
+| 1 · Prep | Reads the AI disclaimer and the last contact with this member, then reviews the AI draft as a checklist: edit a step, or untick it to drop it. |
+| 2 · Call outcome | Picks how the call went and adds notes, with one-click phrases such as "Left voicemail with callback number". The kept steps are pinned alongside, so there is no flipping back mid-call. If the member was not reached, Next skips straight to Wrap up. |
+| 3 · Steps | Marks each kept step done (or all at once), says why dropped steps were dropped, and adds notes. |
+| 4 · Wrap up | Confirms the call length (filled from the timer), describes how the conversation went, answers *was this call needed?*, and submits. Submit stays disabled until the required answers are in. After submitting, the next member still to call opens. |
+
+A call is **finished** when the member was reached, declined, or the number was wrong. Voicemails and missed calls stay on the list to try again.
+
+**Shortcuts.** Buttons are large, and the main ones have keyboard shortcuts, listed on the Shortcuts page:
+
+| Shortcut | Action |
+| --- | --- |
+| Alt+S | Start or end the call |
+| Alt+N / Alt+P | Next / previous tab |
+| Ctrl+Enter | Submit |
+| Alt+Shift+N / Alt+Shift+P | Next / previous member |
 
 ## What the nurse's answers do
 
@@ -47,6 +75,8 @@ flowchart LR
 | Step approved, edited or dropped, with reason | Does **not** change the model. Saved so the agent's suggestions can be reviewed: steps that are often dropped show where the agent is weak. |
 | How the conversation went (warm and cooperative, neutral, guarded or frustrated, upset or angry), and what would help next time | Optional, asked only when someone spoke to the nurse. Shown to the next nurse as a "Last contact" heads-up in Call prep. **Never used by the model, the ranking or the agent**, so a member who was upset is not called less often. It is part of the member's record, so it is worded as how the conversation went, not who the person is. |
 | Reasons the call was or was not needed (pick any) | Saved with the label for review. Only the Yes or No trains the model, not the reasons. |
+| Call length, in minutes | Saved with the call for workload reporting. Not used by the model. |
+| Call back later | Saved in the `callback` table. Moves the member to the bottom of the list until the time. Not used by the model. |
 | Free-text notes (on the call, each step, and why the call was or was not needed) | Saved with the answer for later review. Not used by the model. |
 
 A "not needed" label is the one that needs care. It teaches the model to call similar members later, so if nurses over-use it for one kind of member, the model will quietly under-call them. That is the selection bias described under the quality bar, and why the Model tab breaks performance out by group.
@@ -56,14 +86,15 @@ A "not needed" label is the one that needs care. It teaches the model to call si
 | File | What it does |
 | --- | --- |
 | `config.yaml` | Every setting: features, worklist size, readmission window, LLM model. Change it here, nowhere else. |
-| `build_db.py` | Copies the needed warehouse tables from Postgres into `data/next_step.duckdb` and creates the `feedback` table. |
+| `build_db.py` | Copies the needed warehouse tables from Postgres into `data/next_step.duckdb` and creates the `feedback`, `callback` and `model_run` tables. The phone number comes from `staging.stg_members`, because `dw.dim_member` has none. |
 | `db.py` | Opens the DuckDB file. `rows()` runs a query and returns dicts. |
 | `warehouse.py` | Plain SQL, one function per question. No AI. |
 | `model.py` | Train, score, explain (`why()`), and measure precision@k. |
 | `predraft.py` | Drafts next steps ahead of the shift for the top `predraft_size` (30) discharges and saves them to `data/drafts.json`. The app only loads this file. |
 | `seed_demo.py` | Demo call history (voicemails, callbacks, finished calls) so the call list shows badges. Signed "Clara Barton (demo)"; `--remove` deletes it. |
 | `agent.py` | The two-node graph: `draft` (agent with tools) and `review` (pause for the nurse). |
-| `app.py` | The nurse's page (Call list tab) and the model's performance (Model tab). |
+| `app.py` | The pages: Call list, the member's call page, Model, and Shortcuts. |
+| `requirements.txt` | Dependencies for Streamlit Community Cloud. scikit-learn is pinned to the version `data/model.joblib` was saved with. |
 
 ## Run it
 
@@ -74,10 +105,17 @@ python -m next_step.build_db      # snapshot the warehouse into next_step/data/n
 python -m next_step.model         # train and print precision@k vs the base rate
 python -m next_step.predraft      # AI-draft next steps for the top 30 -> next_step/data/drafts.json (about 2 minutes)
 python -m next_step.agent         # draft steps for one discharge, stop at the nurse's review
+python -m next_step.seed_demo     # optional: demo call history so the call list shows badges
 streamlit run next_step/app.py    # the app
 ```
 
 Run `predraft` again after retraining, because the top 30 can change. Only the top 30 are drafted: the call list is 25 and the other 5 are spare, so raising `worklist_size` past `predraft_size` leaves the extra members without next steps.
+
+## Deploy to Streamlit Community Cloud
+
+The hosted app never calls Claude: next steps are read from `data/drafts.json`, so it needs no API key. Commit `data/next_step.duckdb`, `data/model.joblib` and `data/drafts.json`, then point Community Cloud at `next_step/app.py`. It installs `next_step/requirements.txt`.
+
+On Community Cloud, every visitor shares one database, and the disk resets on each reboot or redeploy. Calls, callbacks and retrains made there are lost, and the app returns to what is committed. Fine for a demo; not storage.
 
 ## Quality bar
 
@@ -97,6 +135,6 @@ Other risks to watch:
 
 ## Current state
 
-The pipeline works end to end, but **the model has no signal yet**: precision@25 is about 7.9% against a base rate of about 8.4%. The seed data assigns inpatient claims at random (`scripts/generate_seed_data.py:512`), so there is nothing real to learn. Expect useful numbers once the seed data models hospital stays and readmissions.
+The pipeline works end to end, but **the model has no signal yet**: precision@25 is about 7.6% against a base rate of about 9.2%, and AUC is about 0.48 (0.5 is random). The seed data assigns inpatient claims at random (`scripts/generate_seed_data.py:512`), so there is nothing real to learn. Expect useful numbers once the seed data models hospital stays and readmissions.
 
 The agent works well on this data and often flags data-quality problems, such as diagnosis codes whose descriptions don't match.
