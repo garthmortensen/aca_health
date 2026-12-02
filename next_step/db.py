@@ -26,12 +26,31 @@ create table if not exists feedback (
     note          varchar,                   -- free text about this step
     outcome       varchar,                   -- after the call: reached, left voicemail, no answer, ...
     outcome_note  varchar,                   -- free text about the call
+    demeanor      varchar,                   -- how the conversation went, when someone spoke to the nurse
+    demeanor_note varchar,                   -- what would help the next nurse, e.g. "prefers mornings"
     reached       boolean,                   -- outcome = reached the member
     done          boolean,                   -- after the call: was this step done? null if not reached
     call_needed   boolean,                   -- the nurse's label for the model. null if not reached: no label
-    needed_note   varchar,                   -- free text: why the call was or was not needed
+    needed_reasons varchar[],                 -- picked reasons the call was or was not needed
+    needed_note   varchar,                   -- free text: anything else about why
     nurse         varchar,
     recorded_at   timestamptz not null default current_timestamp
+);
+"""
+
+# One row per retrain, scored on the same held-out discharges every time. The baseline columns are a
+# model trained without nurse labels, so the gap between the two is what the feedback did.
+RUN_DDL = """
+create sequence if not exists model_run_id_seq;
+create table if not exists model_run (
+    run_id                    bigint primary key default nextval('model_run_id_seq'),
+    trained_at                timestamptz not null default current_timestamp,
+    nurse_labels              integer,   -- discharges the nurses labelled, used in training
+    needed_rate               double,    -- share of those the nurses said the call was needed
+    auc                       double,
+    precision_at_k            double,
+    baseline_auc              double,    -- same, for a model trained on warehouse readmissions only
+    baseline_precision_at_k   double
 );
 """
 

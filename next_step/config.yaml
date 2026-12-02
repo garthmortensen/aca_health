@@ -8,7 +8,14 @@ readmit_days: 30
 history_days: 365
 
 # Calls a transitional care nurse can make in a day: the worklist size, and the k in precision@k
+# NOTE: next steps are drafted ahead of time by `python -m next_step.predraft`, and ONLY THE TOP 30
+# (predraft_size below) ARE PREPROCESSED. If you raise worklist_size above predraft_size, the members
+# past 30 have no next steps until you raise predraft_size too and run predraft again.
 worklist_size: 25
+
+# How many of the riskiest recent discharges get next steps drafted ahead of time:
+# the worklist plus a few spare, so the worklist can grow a little without a new run.
+predraft_size: 30
 
 # Features the readmission model uses. Each is a column of warehouse.discharges().
 features:

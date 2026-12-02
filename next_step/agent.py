@@ -78,14 +78,18 @@ react = create_agent(llm, [member_profile, recent_claims, recent_meds], system_p
 as_steps = llm.with_structured_output(Steps, method="json_schema")
 
 
-def draft(state: State) -> State:
+def draft_steps(d: dict) -> list[dict]:
     """Let the agent research with its tools, then ask it for the steps in a fixed shape."""
-    d = state["discharge"]
     ask = (f"Member {d['member_id']} was discharged on {d['discharge_date']} after: {d['reason_for_stay']}. "
            f"Readmission risk {d['risk']:.0%}. What should the nurse do next?")
     research = react.invoke({"messages": [("user", ask)]})["messages"]
     steps = as_steps.invoke(research + [("user", "Return those next steps.")])
-    return {"draft": [s.model_dump() for s in steps.steps]}
+    return [s.model_dump() for s in steps.steps]
+
+
+def draft(state: State) -> State:
+    """Draft the steps, unless they were already drafted ahead of time (next_step/predraft.py)."""
+    return {} if state.get("draft") else {"draft": draft_steps(state["discharge"])}
 
 
 def review(state: State) -> State:
@@ -99,10 +103,11 @@ graph = (StateGraph(State)
          .compile(checkpointer=MemorySaver()))
 
 
-def start(discharge: dict) -> list[dict]:
-    """Run the agent for one discharge. Returns the draft the nurse will review."""
+def start(discharge: dict, draft: list[dict] | None = None) -> list[dict]:
+    """Start the graph for one discharge, using a draft made ahead of time if there is one.
+    Returns the draft the nurse will review; the graph then waits for the nurse."""
     config = {"configurable": {"thread_id": discharge["claim_id"]}}
-    result = graph.invoke({"discharge": discharge}, config)
+    result = graph.invoke({"discharge": discharge, "draft": draft}, config)
     return result["__interrupt__"][0].value
 
 

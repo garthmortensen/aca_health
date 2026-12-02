@@ -1,0 +1,962 @@
+{
+  "CLM20250037798": {
+    "drafted_at": "2026-12-01T07:22:36",
+    "model": "claude-haiku-5-5",
+    "risk": 0.10518875279545443,
+    "steps": [
+      {
+        "step": "Verify that the claims and pharmacy records belong to this member before acting on them. Confirm identity and obtain the discharge summary from the hospital or care team.",
+        "reason": "Several records conflict with the profile, so acting on them could mean acting on another patient's data.",
+        "evidence": "Member is male, yet has 9 prenatal multivitamin fills from 2025-02-10 to 2025-10-03. Discharge claim 2025-10-18 (IP, DRG Heart failure & shock w/o CC/MCC) has diagnosis code A021, which the CCSR column lists as essential hypertension. Other codes mismatch too: E840 labeled hypertension, 1A00 labeled osteoarthritis and billed by Pharmacy."
+      },
+      {
+        "step": "Call the member to confirm he has furosemide 40 mg and is taking it as prescribed at discharge, and arrange a refill if he has none.",
+        "reason": "His furosemide supply appears to have run out about two days after discharge, which could contribute to fluid overload and readmission.",
+        "evidence": "Furosemide 40 mg last filled 2025-09-20 (30-day supply), so supply ends about 2025-10-20. No October fill appears. Prior fills were roughly monthly from 2025-02-08 onward."
+      },
+      {
+        "step": "Ask about missed apixaban doses and cost barriers, and confirm supply through the next refill.",
+        "reason": "Apixaban fill gaps suggest interrupted anticoagulation, and cost may be a cause that needs addressing.",
+        "evidence": "Apixaban 5 mg fills: 2025-03-24, 05-03, 06-12, 07-13, 08-20, 09-29 (30-day supplies). Intervals of 38 to 40 days occurred several times. Latest fill covers to about 2025-10-29. All fills show as paid, so out-of-pocket cost is not visible in the data."
+      },
+      {
+        "step": "Schedule or confirm a post-discharge visit with the PCP and cardiology within the timeframe in the discharge orders, and review any medication changes made at discharge.",
+        "reason": "Heart failure admissions are recurring, and no cardiology follow-up is visible after the earlier evaluation.",
+        "evidence": "Inpatient stays in 2025: 2025-04-26 (pneumonia w MCC), 2025-07-03 (heart failure w MCC), 2025-09-12 (pneumonia w MCC), 2025-10-18 (heart failure w/o CC/MCC). Only cardiology record is a professional claim 2025-01-27 (I5022). Metoprolol succinate ER 50 mg last filled 2025-09-08 (90-day supply)."
+      },
+      {
+        "step": "Screen for social needs such as transportation, food, and medication affordability, and refer to resources if barriers are found.",
+        "reason": "Social barriers can drive medication gaps and missed appointments, which affect readmission risk.",
+        "evidence": "Member profile shows deprivation index 4. Medication fill gaps and recurring admissions are documented in the claims and pharmacy records above."
+      }
+    ]
+  },
+  "CLM20250038891": {
+    "drafted_at": "2026-12-01T07:22:27",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09832020260484435,
+    "steps": [
+      {
+        "step": "Confirm the member's identity and the discharge diagnoses before acting on this record.",
+        "reason": "The profile name and gender conflict, and the claim codes don't match their labels, so the record may be wrong.",
+        "evidence": "Profile shows LORI CAMACHO with gender M; 2025-11-02 IP claim has code C946 labeled Osteoarthritis under the DRG Simple pneumonia & pleurisy w MCC."
+      },
+      {
+        "step": "Call the member for a transitional care check, ideally within 2 business days of discharge.",
+        "reason": "Early post-discharge contact is the most direct way to catch problems before a readmission.",
+        "evidence": "Discharged 2025-11-02 with a stated readmission risk of 10%; claims show 3 acute stays earlier in 2025 (03/17 IP, 08/01 IP, 03/11 OBS) plus outpatient visits on 09/21 and 10/16."
+      },
+      {
+        "step": "Reconcile the discharge medication list against pharmacy fills, starting with apixaban and metoprolol.",
+        "reason": "Refills are due soon and there is an adherence gap in the apixaban history.",
+        "evidence": "Apixaban 5 mg last filled 10/17 (30-day supply, runs out about 11/16) with no August fill and about 50 days between the 07/21 and 09/09 fills; metoprolol succinate ER 50 mg last filled 10/12 (refill due about 11/11)."
+      },
+      {
+        "step": "Review symptoms and self-management instructions for the discharge condition, confirmed from the discharge summary.",
+        "reason": "The member's recent medication pattern suggests a chronic condition that needs monitoring after discharge, but the diagnosis needs confirmation first.",
+        "evidence": "Furosemide 40 mg filled monthly through 10/25 and lisinopril 20 mg on 90-day fills; claim I5022 (cardiology, 03/24) is on record but unverified."
+      },
+      {
+        "step": "Book a follow-up visit within the timeframe in the discharge plan, and screen for cost, transportation, and pharmacy access barriers.",
+        "reason": "Frequent visits and medication gaps point to access problems that could drive readmission.",
+        "evidence": "Deprivation index is 4 (scale not provided); all listed fills were paid, and outpatient visits occurred in September and October before this admission."
+      }
+    ]
+  },
+  "CLM20250016719": {
+    "drafted_at": "2026-12-01T07:22:29",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09752748708897148,
+    "steps": [
+      {
+        "step": "Obtain the discharge summary and discharge medication list to confirm the principal diagnosis and any heart failure medication changes.",
+        "reason": "The index claim's diagnosis code does not match the heart failure DRG, so the care plan needs a verified diagnosis first.",
+        "evidence": "2025-11-09 inpatient claim: DRG 'Heart failure & shock w/o CC/MCC' with diagnosis code G910 (CCSR: Osteoarthritis); no heart failure medications in pharmacy data for the year before discharge."
+      },
+      {
+        "step": "Reconcile medications on the first call, asking about prednisone, methotrexate, adalimumab, any heart failure drugs, and cost or access barriers, and route discrepancies to the prescriber.",
+        "reason": "Several immunosuppressant and steroid fills appear to have lapsed or gone unpaid, which could affect both infection and fluid-related risk.",
+        "evidence": "Last prednisone 10 mg fill 2025-10-05 (6-day supply); last methotrexate 2.5 mg fill 2025-09-17 (30-day supply); Hyrimoz 40 mg pen filled 2025-05-21 (28-day supply, unpaid); prednisone fill 2025-08-02 unpaid."
+      },
+      {
+        "step": "Schedule an early primary care or cardiology follow-up within the post-discharge window set by your protocol.",
+        "reason": "Repeated heart failure admissions in a short period signal high readmission risk that the 10% estimate may not capture.",
+        "evidence": "Heart failure-coded inpatient stays on 2025-05-18 (w MCC), 2025-07-06 (w CC), and 2025-11-09 (w/o CC/MCC); SNF stay 2025-07-21; pneumonia-coded events 2025-05-18 and 2025-07-14."
+      },
+      {
+        "step": "Contact the rheumatology prescriber to review the steroid and immunosuppressant regimen in light of the heart failure admission and prior pneumonia events.",
+        "reason": "Steroids and immunosuppressants can affect fluid status and infection risk, so the prescriber should weigh in before any change is made.",
+        "evidence": "Rheumatology visit 2025-04-15 (code M069); prednisone and methotrexate fills throughout 2025; pneumonia-coded admission 2025-05-18 and outpatient pneumonia 2025-07-14."
+      },
+      {
+        "step": "Screen for social needs, including transportation, medication cost, caregiver support, and home health eligibility, and clarify the source of the 10% readmission estimate and the 0.69 risk score.",
+        "reason": "Cost barriers and limited support are likely drivers of the medication gaps, and the risk estimate may understate true utilization.",
+        "evidence": "Area deprivation index 3; unpaid fills on 2025-05-21 and 2025-08-02; risk score 0.69 (scale not stated); SNF stay 2025-07-21."
+      }
+    ]
+  },
+  "CLM20250045533": {
+    "drafted_at": "2026-12-01T07:22:26",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09608460286320726,
+    "steps": [
+      {
+        "step": "Verify the discharge diagnosis and claim coding with the discharging hospital before acting on the record.",
+        "reason": "The data conflicts: the member is about 10 years old and the heart failure DRG is unusual for that age, and the discharge claim's CCSR is osteoarthritis under Urology.",
+        "evidence": "DOB 2015-02-24; discharge claim 2025-11-08, DRG 'Heart failure & shock w CC', diagnosis code GB90, CCSR 'MUS004 - Osteoarthritis', specialty Urology."
+      },
+      {
+        "step": "Call the parent or guardian to review the discharge instructions, warning signs, and how to reach the care team.",
+        "reason": "The member is a minor, so the guardian is the appropriate contact for discharge education and follow-up.",
+        "evidence": "Member MBR2025002916 (Jose Smith), DOB 2015-02-24, discharged 2025-11-08 with readmission risk stated as 10%."
+      },
+      {
+        "step": "Complete a medication reconciliation with the guardian, covering any heart failure drugs and diuretics, and compare against the discharge medication list.",
+        "reason": "Pharmacy data shows no fills, so the medication list cannot be confirmed from claims.",
+        "evidence": "recent_meds returned no records for the 12 months before discharge on 2025-11-08."
+      },
+      {
+        "step": "Confirm whether a follow-up appointment is scheduled and who owns it; if none is listed, ask the discharging team or primary care provider whether one is needed.",
+        "reason": "No follow-up is documented in the records reviewed, and the appropriate timing should come from the treating team.",
+        "evidence": "Discharge claim 2025-11-08; no follow-up or outpatient claims appear in the recent_claims output."
+      },
+      {
+        "step": "Screen for social barriers such as transportation, food, insurance, and caregiver capacity, and refer to social services if needed.",
+        "reason": "The member has a listed deprivation index of 8, and social barriers can prevent follow-up and medication adherence, though the scale is not defined in the data.",
+        "evidence": "member_profile deprivation_index 8, state IL; inpatient claims on 2025-06-13, 2025-06-29, and 2025-11-08."
+      }
+    ]
+  },
+  "CLM20250036384": {
+    "drafted_at": "2026-12-01T07:22:27",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09604466471751366,
+    "steps": [
+      {
+        "step": "Confirm the member's identity and pregnancy status with the member and the chart before any other action.",
+        "reason": "The record conflicts on basic identity, and pregnancy status changes which medications are safe.",
+        "evidence": "Profile name is 'Robert' with gender 'F'. Prenatal multivitamin with iron was filled monthly from 2025-02-11 through 2025-11-22."
+      },
+      {
+        "step": "Escalate the lisinopril and semaglutide questions to the prescriber, and do not change either medication yourself.",
+        "reason": "Lisinopril is contraindicated in pregnancy, and semaglutide needs review if pregnancy is confirmed; the member may also be taking them inconsistently.",
+        "evidence": "Lisinopril 20 mg fills on 2025-11-16 and 2025-10-13 but none in June or August. Ozempic 1 mg was filled once on 2025-05-27 with is_paid false and no later fill."
+      },
+      {
+        "step": "Complete a medication reconciliation against the 2025-11-25 discharge medication list, including whether heart failure drugs were prescribed and filled elsewhere.",
+        "reason": "Pharmacy fills show no heart failure-specific medication, which is a major readmission risk if the discharge regimen was not started.",
+        "evidence": "Fill history for the past year contains only metformin, lisinopril, prenatal vitamins, and one semaglutide fill; no diuretic, beta-blocker, or other HF agent. Metformin has no October 2025 fill (fills on 09-22 then 11-24)."
+      },
+      {
+        "step": "Schedule a post-discharge follow-up visit within 7 to 14 days and confirm the member has transportation and knows the date.",
+        "reason": "Early follow-up after heart failure hospitalization is a standard way to reduce readmission, and the member has a 10% readmission risk on this discharge.",
+        "evidence": "Inpatient discharge 2025-11-25 for heart failure and shock with MCC; a 10% readmission risk was reported; the member also had an earlier 2025-02-07 inpatient stay and two SNF stays in 2025 (05-11, 07-16)."
+      },
+      {
+        "step": "Ask the billing or coding team to verify the diagnosis code on the 2025-11-25 inpatient claim.",
+        "reason": "The claim's diagnosis code does not match its DRG, which can lead to inaccurate risk scoring and care planning.",
+        "evidence": "Claim dated 2025-11-25 lists diagnosis code O030 described as 'Osteoarthritis' while the MS-DRG description is 'Heart failure & shock w MCC'."
+      }
+    ]
+  },
+  "CLM20250041949": {
+    "drafted_at": "2026-12-01T07:22:49",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09603835100716272,
+    "steps": [
+      {
+        "step": "Obtain the hospital discharge summary and confirm the principal diagnosis, EF, and discharge medication list before the call.",
+        "reason": "The claims labels conflict with each other, so the coded diagnosis can't be relied on.",
+        "evidence": "10/09/2025 inpatient claim has DRG 'Heart failure & shock w CC' but diagnosis code J410 described as essential hypertension; 09/13/2025 professional claim with the same DRG carries osteoarthritis code J9500; 08/30/2025 pneumonia admission carries osteoarthritis description on code K860."
+      },
+      {
+        "step": "Reconcile heart failure medications with the patient and route any gaps to the prescriber.",
+        "reason": "The fill history shows no loop diuretic or beta-blocker, so the discharge regimen needs to be confirmed against what she actually takes.",
+        "evidence": "Lisinopril 20 mg last filled 09/15/2025; Jardiance 10 mg (empagliflozin) last filled 09/25/2025; no diuretic, beta-blocker, or other heart failure agents appear in fills from 04/2025 to 10/2025."
+      },
+      {
+        "step": "Ask about insulin, metformin, lisinopril, and Ozempic supply gaps, including cost and access barriers.",
+        "reason": "Fill intervals suggest periods without medication, and the unpaid Ozempic claim points to a possible cost barrier.",
+        "evidence": "Basaglar fills 08/08/2025 then 10/08/2025 (30-day supply, about 60-day interval); metformin 05/31/2025 then 08/08/2025; lisinopril 06/30/2025 then 09/15/2025; Ozempic fill 08/22/2025 marked is_paid false, followed by paid fills 08/27 and 09/23."
+      },
+      {
+        "step": "Schedule a follow-up visit with PCP or cardiology within about 7 to 14 days of discharge.",
+        "reason": "Two admissions in about six weeks after a heart failure discharge warrants early follow-up, and timing is the nurse's call.",
+        "evidence": "Inpatient admissions 08/30/2025 (simple pneumonia w MCC) and 10/09/2025 (heart failure & shock w CC); discharge 10/09/2025; member readmission risk 10%."
+      },
+      {
+        "step": "Screen for social needs such as transportation, food, and medication affordability, and refer if positive.",
+        "reason": "Fill gaps and an unpaid claim suggest possible access barriers, though the cause is not confirmed.",
+        "evidence": "Deprivation index 8 in member profile (scale not specified); unpaid Ozempic claim 08/22/2025; insulin and metformin fill gaps from 05/2025 to 10/2025."
+      }
+    ]
+  },
+  "CLM20250021147": {
+    "drafted_at": "2026-12-01T07:22:49",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09591346660459456,
+    "steps": [
+      {
+        "step": "Confirm the record: obtain the hospital discharge summary and verify the principal diagnosis, the member's DOB/age, and whether a cardiology or pediatric team is involved.",
+        "reason": "The discharge claim's diagnosis code and CCSR category conflict with its heart failure DRG, and a 15-year-old with heart failure would usually have a specialty team involved.",
+        "evidence": "2025-11-10 inpatient claim: DRG 'Heart failure & shock w CC', code Z95811, CCSR 'Pneumonia'; DOB 2010-10-30 (age 15); claims show only Internal Medicine and Psychiatry providers."
+      },
+      {
+        "step": "Complete a medication reconciliation: get the hospital discharge medication list and ask the member about any heart failure medications, including fills at other pharmacies.",
+        "reason": "No cardiac medications appear in the pharmacy data for a heart failure discharge, so the member may be missing prescribed therapy or the data may be incomplete.",
+        "evidence": "Pharmacy fills in the prior 12 months show only sertraline 50 mg monthly and azithromycin 250 mg (2025-07-27, 5 days); no diuretics, beta-blockers, ACE/ARB/ARNI, or SGLT2 inhibitors."
+      },
+      {
+        "step": "Confirm a post-discharge follow-up appointment is booked, ideally with the prescribing or cardiology team, and schedule it early.",
+        "reason": "Early follow-up after a heart failure admission supports medication adjustment and monitoring, and the member has had repeated admissions this year.",
+        "evidence": "Inpatient stays on 2025-05-29, 2025-07-20, and 2025-11-10, plus an urgent visit on 2025-10-04; the tools show no post-discharge visits because they only cover the year before discharge."
+      },
+      {
+        "step": "Enroll the member in transitional care management or high-intensity care coordination and confirm the care team, including any pediatric cardiology referral.",
+        "reason": "Three admissions in about six months indicates high utilization that a structured transition plan can reduce.",
+        "evidence": "2025 inpatient claims on 2025-05-29, 2025-07-20, and 2025-11-10; urgent visit 2025-10-04."
+      },
+      {
+        "step": "Check sertraline supply and adherence, ask about mood, and confirm psychiatry follow-up; also run a social needs screen (food, transportation, cost, caregiver support).",
+        "reason": "Depression treatment affects heart failure self-care and adherence, and the member's refills have often run late, which may signal access or adherence barriers.",
+        "evidence": "Depression diagnosis F329 with psychiatry visit 2025-04-04; sertraline 30-day fills on 2025-06-07, 2025-07-16, 2025-08-24 with gaps of about 9\u201310 days; last fill 2025-10-24 (supply ends about 2025-11-23); deprivation index 10 (scale not provided)."
+      }
+    ]
+  },
+  "CLM20250014541": {
+    "drafted_at": "2026-12-01T07:22:44",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09465508650397564,
+    "steps": [
+      {
+        "step": "Reconcile diabetes medications with the patient on the first call, including what he is actually taking and whether he has supply at home.",
+        "reason": "The pharmacy record shows no diabetes medication fills in the roughly 60 days before discharge, so he may have run out or stopped.",
+        "evidence": "Jardiance 10 mg last filled 2025-08-17 (30-day supply); Ozempic 1 mg last filled 2025-08-09 (28-day supply); Metformin 500 mg last filled 2025-06-14 (90-day supply); Glipizide 5 mg last filled 2025-06-30 (90-day supply). One Ozempic fill on 2025-06-28 is marked unpaid."
+      },
+      {
+        "step": "Ask the claims or HIM team to confirm the principal diagnosis for both inpatient stays before relying on the coding.",
+        "reason": "The diagnosis codes do not match the DRG and CCSR labels, so the true reason for admission is unclear.",
+        "evidence": "2025-10-16 inpatient claim: DRG 'Simple pneumonia & pleurisy w MCC' but diagnosis code F22 and CCSR 'Osteoarthritis'. 2025-07-27 inpatient claim: same DRG but code A065 and CCSR 'Osteoarthritis'. 2025-06-04 outpatient Endocrinology visit: code E119."
+      },
+      {
+        "step": "Schedule a post-discharge follow-up visit with his PCP or transitional care clinic, and consider an Endocrinology visit.",
+        "reason": "He had two inpatient stays about three months apart and no outpatient visit is recorded after discharge.",
+        "evidence": "Inpatient claims on 2025-07-27 and 2025-10-16; no claims after 2025-10-16 in the recent claims data; last outpatient claim was Endocrinology on 2025-06-04."
+      },
+      {
+        "step": "Confirm which tool produced the readmission risk figure before using it in care decisions.",
+        "reason": "The 9% readmission risk and the profile risk score of 0.939 may measure different things, and the deprivation index has no scale shown.",
+        "evidence": "Profile shows risk_score 0.939 and deprivation_index 4; the 9% readmission risk was provided by the user and could not be verified in the tools."
+      },
+      {
+        "step": "Screen for cost, transportation, pharmacy access, and food or housing needs, and refer for pharmacy or social needs assistance if a barrier is found.",
+        "reason": "A medication fill gap may be caused by cost or access, but the records do not state a reason, so it should be asked rather than assumed.",
+        "evidence": "Unpaid Ozempic fill on 2025-06-28 and no diabetes medication fills in the ~60 days before the 2025-10-16 discharge; profile state OK, deprivation index 4."
+      }
+    ]
+  },
+  "CLM20250003968": {
+    "drafted_at": "2026-12-01T07:22:57",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09447121741467089,
+    "steps": [
+      {
+        "step": "Call the member to screen for heart failure symptoms and confirm the first follow-up visit date.",
+        "reason": "Repeated HF-related utilization in about four months makes early follow-up the highest priority.",
+        "evidence": "Heart failure & shock w MCC inpatient claims on 2025-06-19 and 2025-10-09, plus a 2025-07-25 professional claim with the same DRG and a 2025-09-06 outpatient claim with an HF DRG (w/o CC/MCC); discharge 2025-10-09, readmission risk 9% per user."
+      },
+      {
+        "step": "Reconcile the discharge medication list against pharmacy fills, and ask directly about any loop diuretic, beta-blocker, or MRA.",
+        "reason": "The fill history shows no diuretic, beta-blocker, or MRA, so either they are not prescribed or they were filled outside this data.",
+        "evidence": "Fills show only lisinopril 20 mg (90-day fills 01/07, 04/16, 07/13) and empagliflozin/Jardiance 10 mg (monthly, last 09/25) among heart-failure-relevant drugs; no diuretic, beta-blocker, or MRA fills in the record."
+      },
+      {
+        "step": "Arrange refills before the due dates and ask about barriers to taking Jardiance consistently.",
+        "reason": "Several refills come due within two weeks of discharge, and Jardiance fills show recurring gaps.",
+        "evidence": "Lisinopril refill due about 2025-10-11; atorvastatin 40 mg due about 2025-10-11; metformin 500 mg due about 2025-10-19; Jardiance due about 2025-10-25. Jardiance gaps of about 4\u20138 days, e.g., 04/01\u219205/07, 05/07\u219206/14, 07/19\u219208/26; all fills marked paid."
+      },
+      {
+        "step": "Confirm the member's identity and date of birth, and obtain the discharge summary to verify the true principal diagnosis.",
+        "reason": "The record has an implausible age-to-history profile and diagnosis codes that do not match their descriptions, so claim data may be wrong.",
+        "evidence": "DOB 2007-03-07 (age 18 at discharge) with HF admissions, hypertension, diabetes, a 2025-07-24 SNF stay for major joint replacement, and osteoarthritis; discharge claim code D460 maps to Osteoarthritis under a Heart failure & shock w MCC DRG; K7030 labeled hypertension and T3111 labeled pneumonia."
+      },
+      {
+        "step": "Complete a social needs screen (transportation, cost, food, home support) and refer as needed, and clarify which risk score scale is being used.",
+        "reason": "Social barriers can drive readmission and the profile's deprivation index has no defined scale, while the risk figure in the profile (0.402) differs from the 9% reported.",
+        "evidence": "Profile shows deprivation_index 4 (scale undefined) and risk_score 0.402 (scale undefined); user-reported readmission risk 9%; state ME."
+      }
+    ]
+  },
+  "CLM20250044140": {
+    "drafted_at": "2026-12-01T07:22:59",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09368094793059704,
+    "steps": [
+      {
+        "step": "Confirm the diagnosis and obtain the discharge summary and discharge medication list.",
+        "reason": "The claim codes don't support the heart failure DRG, so the care plan needs a verified diagnosis.",
+        "evidence": "Index claim 2025-12-27 (IP) lists diagnosis code F200 with CCSR label 'Essential hypertension' under DRG 'Heart failure & shock w/o CC/MCC'; no heart failure diagnosis code appears in the claims."
+      },
+      {
+        "step": "Reconcile heart failure medications, including any prescriptions filled after discharge.",
+        "reason": "No heart failure-specific drugs appear in the pre-discharge fill history, and the data stops at discharge, so post-discharge fills are unknown.",
+        "evidence": "Fills through 2025-12-13 show lisinopril 20 mg, metformin 500 mg, and Basaglar only; no loop diuretic, beta-blocker, SGLT2 inhibitor, or MRA fills appear."
+      },
+      {
+        "step": "Check current insulin supply, dosing, adherence, and any cost or access barriers, and screen for hypoglycemia.",
+        "reason": "Insulin fill gaps suggest possible interruptions in therapy, and the cause is not established by the data.",
+        "evidence": "Basaglar 30-day fills show a gap from 2025-06-22 to 2025-09-08 (78 days); the 2025-12-13 fill would run out around 2026-01-12 if used as directed; all fills are marked paid."
+      },
+      {
+        "step": "Arrange an early follow-up visit within about 7 days of discharge, per the team's transition protocol.",
+        "reason": "Repeated acute heart failure encounters in 2025 indicate high instability that an early visit can help address.",
+        "evidence": "Heart failure DRG encounters on 2025-05-26 (IP, w CC), 2025-08-29 (OBS, w CC), 2025-10-19 (URG, w MCC), and 2025-12-27 (IP, index)."
+      },
+      {
+        "step": "Ask the care management team to reconcile the readmission risk tier and screen for social needs such as transportation, food, housing, and medication cost.",
+        "reason": "The 9% readmission score may understate risk given the utilization history, and the tools contain no social data to rule out needs.",
+        "evidence": "Profile risk_score 0.345 and deprivation_index 2 do not match the 9% readmission figure; no social or transportation data is available in the tools."
+      }
+    ]
+  },
+  "CLM20250013922": {
+    "drafted_at": "2026-12-01T07:23:03",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09356174993956416,
+    "steps": [
+      {
+        "step": "Verify the member's identity and demographics before any outreach.",
+        "reason": "The name and gender conflict, and the DOB makes the member a child, so the wrong person or wrong guidance could be used.",
+        "evidence": "Profile: name JACK RHODES, gender F, DOB 2014-11-16 (about 10 years old on 2025-10-03), member ID MBR2025001163."
+      },
+      {
+        "step": "Obtain the discharge summary and confirm the actual discharge diagnosis.",
+        "reason": "The DRG and the diagnosis code describe different conditions, and the correct diagnosis determines the follow-up plan.",
+        "evidence": "Claim 2025-10-03 (IP): MS-DRG 'Heart failure & shock w MCC'; diagnosis code G8250 with CCSR description 'RSP002 - Pneumonia (excluding tuberculosis)'; provider specialty Internal Medicine."
+      },
+      {
+        "step": "Reconcile the discharge medication list with the hospital and the family, and confirm which medications are active.",
+        "reason": "No heart failure medications appear in the pharmacy history, so the current regimen is unknown and the discharge list must be obtained directly.",
+        "evidence": "Pharmacy fills in the year before discharge: prednisone 10 mg (2025-05-27, 6-day supply) and azithromycin 250 mg (2025-03-09, 5-day supply) only; no heart failure drugs found. Confirm whether the prednisone and azithromycin courses are finished."
+      },
+      {
+        "step": "Schedule a post-discharge follow-up visit with the discharging team or appropriate specialist, per facility protocol.",
+        "reason": "The tools show no follow-up appointment or discharging clinician plan, so timely follow-up needs to be confirmed and arranged.",
+        "evidence": "No outpatient or follow-up claims in the lookback period; only the single inpatient claim dated 2025-10-03 appears."
+      },
+      {
+        "step": "Screen for social barriers to attending visits and taking medications, and interpret the deprivation index against facility reference ranges.",
+        "reason": "Transportation, medication affordability, and caregiver capacity affect whether a child can attend visits and take medications, and the deprivation index scale is not defined in the tools.",
+        "evidence": "Profile: deprivation index 10, risk score 1.35 (no scale stated); the 9% readmission risk cited by the nurse does not appear in the tools."
+      }
+    ]
+  },
+  "CLM20250025924": {
+    "drafted_at": "2026-12-01T07:23:04",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09342141374591698,
+    "steps": [
+      {
+        "step": "Ask the coding or claims team to verify the diagnosis codes and DRG for the 2025-11-02 stay and the 2025-07-16 and 2025-06-02 admissions, and confirm the pharmacy feed is complete.",
+        "reason": "The codes and DRG descriptions conflict on all three claims, and no medications were returned, so the record can't be trusted until it is checked.",
+        "evidence": "2025-11-02 DRG is joint replacement but code H353210 maps to pneumonia; 2025-07-16 code S24111A is osteoarthritis under a pneumonia DRG; 2025-06-02 code A870 is pneumonia under a heart failure DRG; medication list is empty."
+      },
+      {
+        "step": "Get the medication list directly from the member, including discharge prescriptions, anticoagulants, pain medicines, and fills at other pharmacies or paid in cash, and reconcile it against the discharge summary.",
+        "reason": "An empty pharmacy record may reflect a data gap rather than no medications, and the member is the most reliable source.",
+        "evidence": "No medication fills returned for the year before discharge on 2025-11-02."
+      },
+      {
+        "step": "Confirm the actual reason for the 2025-11-02 admission from the discharge summary or facility, and ask about breathing symptoms and fever as well as surgical recovery.",
+        "reason": "The claim codes point to both a joint replacement and pneumonia, so the true clinical picture is unclear.",
+        "evidence": "2025-11-02 inpatient claim with DRG for major joint replacement or reattachment of lower extremity w/o MCC; diagnosis code H353210 described as pneumonia."
+      },
+      {
+        "step": "On the post-discharge call, check the surgical site, pain control, mobility and therapy plans, signs of blood clots, and whether the member has the equipment and help he needs at home.",
+        "reason": "These are standard recovery and readmission risks after lower extremity joint replacement, and they should be assessed whatever the coding issues turn out to be.",
+        "evidence": "Discharge on 2025-11-02 after major joint replacement or reattachment of lower extremity w/o MCC; readmission risk stated as 9%, source unverified."
+      },
+      {
+        "step": "Book a follow-up visit once the discharge reason is confirmed, and ask about the earlier heart failure admission and social needs such as transportation, food, housing, and medication cost.",
+        "reason": "A follow-up tied to the verified diagnoses is more useful than one based on conflicting codes, and the deprivation index of 9 suggests social barriers to care should be screened.",
+        "evidence": "Prior inpatient admission on 2025-06-02 with heart failure DRG; area deprivation index 9 on a scale not defined in the data; member lives in WI."
+      }
+    ]
+  },
+  "CLM20250046556": {
+    "drafted_at": "2026-12-01T07:23:08",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09330438500438375,
+    "steps": [
+      {
+        "step": "Verify the principal discharge diagnosis with the hospital discharge summary before applying heart-failure protocols.",
+        "reason": "The claim's DRG says heart failure & shock w MCC, but its diagnosis code QA40 is labeled osteoarthritis and the provider specialty is OB/GYN, so the coding may be wrong.",
+        "evidence": "2025-10-20 inpatient claim: DRG 'Heart failure & shock w MCC', diagnosis code QA40, CCSR 'MUS004 - Osteoarthritis', specialty OB/GYN. The 2025-07-27 inpatient claim shows the same kind of mismatch."
+      },
+      {
+        "step": "Reconcile discharge medications with the member, including any heart-failure prescriptions she was sent home with and whether she has picked them up.",
+        "reason": "No heart-failure medications appear in the fill history, but the data ends 2025-08-12, so discharge prescriptions may not have posted yet.",
+        "evidence": "Fill history has no diuretic, beta-blocker, ACE/ARB/ARNI, SGLT2 inhibitor, or MRA fills. Latest fill date is 2025-08-12 (glipizide)."
+      },
+      {
+        "step": "Ask about her diabetes medication supply and any low-blood-sugar symptoms, and confirm the regimen with her prescriber.",
+        "reason": "Her diabetes fills stopped in early August, so she may have run out before the October admission, and she takes insulin with glipizide, which raises hypoglycemia risk if dosing has changed.",
+        "evidence": "Last fills: glipizide 2025-08-12, insulin glargine (Basaglar) 2025-08-09, metformin 2025-08-06, each a 30-day supply. Atorvastatin 40 mg 90-day fill 2025-06-02 has no refill. Metformin fill 2025-07-02 is unpaid."
+      },
+      {
+        "step": "Schedule a post-discharge follow-up visit with her PCP or the heart-failure clinic, covering medication review, volume and symptom check, and diabetes management.",
+        "reason": "A follow-up visit soon after an admission for heart failure supports medication adherence and early detection of decompensation, and it is the main lever for readmission risk.",
+        "evidence": "Member had 3 hospital encounters in about 6 months: observation 2025-05-05, inpatient 2025-07-27, inpatient 2025-10-20. Profile risk score 0.69 (scale not defined)."
+      },
+      {
+        "step": "Screen for cost, transportation, and pharmacy access barriers and refer as needed.",
+        "reason": "An unpaid fill and a gap in diabetes refills suggest a possible cost or access barrier that could explain nonadherence.",
+        "evidence": "Metformin 2025-07-02 fill marked is_paid false. Profile deprivation index 10 (scale not specified)."
+      }
+    ]
+  },
+  "CLM20250034638": {
+    "drafted_at": "2026-12-01T07:23:12",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09306880366571157,
+    "steps": [
+      {
+        "step": "Verify the member's identity, date of birth, and sex before acting on this record.",
+        "reason": "The profile is internally inconsistent, and a wrong identity would send the nurse down the wrong clinical pathway.",
+        "evidence": "Profile shows name DANIEL ROBERTS, gender F, DOB 2014-05-03 (about 11 years old), for member MBR2025008871."
+      },
+      {
+        "step": "Call the member or caregiver to reconcile medications, and ask specifically whether ibuprofen 800 mg is still being taken and who prescribed it.",
+        "reason": "NSAIDs can cause fluid retention and worsen kidney function in heart failure, and no heart failure medications appear in the fill history.",
+        "evidence": "Ibuprofen 800 mg tablet filled 2025-10-22 (10-day supply). Only fills on record are ibuprofen 2025-10-22, amoxicillin 500 mg 2025-09-20, and prednisone 10 mg 2025-02-27; no diuretic, ACE/ARB, or beta blocker fills."
+      },
+      {
+        "step": "Send the medication findings to the prescriber or discharging team for review.",
+        "reason": "Medication decisions in heart failure need prescriber judgment, and the nurse should not change therapy independently.",
+        "evidence": "Index inpatient claim 2025-11-26, DRG Heart failure & shock w CC, provider specialty Internal Medicine; NSAID fill 2025-10-22 is five weeks before discharge."
+      },
+      {
+        "step": "Confirm the true principal diagnosis with the discharging team or coding department.",
+        "reason": "The diagnosis code on the index claim does not match the DRG, which affects follow-up planning and readmission risk assessment.",
+        "evidence": "Claim 2025-11-26 lists diagnosis code B0082, described as RSP002 Pneumonia, under DRG Heart failure & shock w CC. Other claims show similar mismatches (e.g., 2025-06-27 osteoarthritis code with a heart failure DRG)."
+      },
+      {
+        "step": "Schedule or confirm a post-discharge follow-up visit with the PCP or cardiology, and screen for transportation, medication cost, and caregiver barriers.",
+        "reason": "Early follow-up and removing access barriers are the most direct ways to reduce readmission after a heart failure admission.",
+        "evidence": "Index discharge 2025-11-26; reported readmission risk 9% (not present in tool output); deprivation index 9 on profile, scale not defined in the data."
+      }
+    ]
+  },
+  "CLM20250046633": {
+    "drafted_at": "2026-12-01T07:23:15",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09301513412234562,
+    "steps": [
+      {
+        "step": "Confirm the discharge record with the hospital or case management, including the procedure, principal diagnosis, and member identity.",
+        "reason": "The discharge claim's DRG, diagnosis code, and provider specialty conflict, so the joint replacement and pneumonia are unverified.",
+        "evidence": "Discharge 2025-10-09 DRG 'Major joint replacement or reattachment of lower extremity w/o MCC' with diagnosis AB00 (CCSR pneumonia) and provider specialty Pediatrics; profile gender F with name William Robertson; state code 'PW'."
+      },
+      {
+        "step": "Ask the member and her prescriber whether she has heart failure and what medications she takes for it.",
+        "reason": "Three 2025 encounters carry heart failure DRGs, but no heart failure medications appear in the fill history, so this is either a data issue or a real medication gap.",
+        "evidence": "Heart failure & shock DRGs on 2025-03-15 (inpatient), 2025-09-03 (observation, w MCC), and 2025-09-24 (inpatient, w/o CC/MCC); paid fills show only prenatal multivitamin with iron, monthly from 2025-05-20 to 2025-10-01."
+      },
+      {
+        "step": "Complete a medication reconciliation covering post-discharge medications, pain control, anticoagulation, pneumonia treatment, chronic medications, and any fills outside the claims data.",
+        "reason": "The paid fill history shows no post-operative or chronic medications, so the claims data may be incomplete or the member may not be taking prescribed drugs.",
+        "evidence": "Only prenatal multivitamin with iron filled (30-day supply each, five fills May to October 2025); no fills on or after the 2025-10-09 discharge date appear beyond the 2025-10-01 vitamin fill."
+      },
+      {
+        "step": "Ask whether the member is pregnant and whether she still needs the prenatal vitamins, and route any pregnancy to her clinician without assuming it from the fills.",
+        "reason": "Pregnancy would change the follow-up plan after surgery and pneumonia, but the fills alone do not establish it.",
+        "evidence": "Monthly prenatal multivitamin fills from 2025-05-20 through 2025-10-01 (30-day supply each), with no pregnancy diagnosis in the claims."
+      },
+      {
+        "step": "If the pneumonia and heart failure history are confirmed, arrange a post-discharge call within a few days and a follow-up visit with her primary care provider, and screen for transportation, food, housing, and medication affordability.",
+        "reason": "Confirmed respiratory and cardiac history after a major surgical discharge raises readmission risk, and the deprivation index suggests possible social barriers, though its scale is unclear.",
+        "evidence": "Readmission risk 9% as stated; profile risk score 0.1 and deprivation index 10; pneumonia coded on the 2025-10-09 discharge claim."
+      }
+    ]
+  },
+  "CLM20250015594": {
+    "drafted_at": "2026-12-01T07:23:17",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09286557477481382,
+    "steps": [
+      {
+        "step": "Verify the member's identity and the 2025-11-03 discharge against the hospital discharge summary and payer member-matching records before taking any clinical action.",
+        "reason": "The record has internal conflicts that suggest a possible wrong-member link or data error.",
+        "evidence": "DOB 2022-06-04 (about 3 years old) on a lower-extremity major joint replacement DRG (w/o MCC) dated 2025-11-03; diagnosis M4850XA is a spinal code but the CCSR label reads Essential hypertension; provider specialty is Internal Medicine."
+      },
+      {
+        "step": "Hold medication reconciliation and surgical follow-up booking until the record is confirmed.",
+        "reason": "Clinical outreach based on a possibly misattributed claim could reach the wrong person or address the wrong condition.",
+        "evidence": "Only one inpatient claim in the prior year; no pharmacy fills returned for the period around the 2025-11-03 discharge."
+      },
+      {
+        "step": "Confirm the source of the 9% readmission risk figure and reconcile it with the risk_score of 0.268 in the member profile.",
+        "reason": "The 9% figure does not appear in the data returned, so its scale and origin are unknown.",
+        "evidence": "Member profile risk_score 0.268; no readmission risk field in the claims or medication results."
+      },
+      {
+        "step": "If the record is confirmed, call the member or caregiver to assess post-procedure recovery, pain, wound status, and mobility, and ask about all medications including those filled outside this plan.",
+        "reason": "Early post-discharge contact is the standard way to catch complications and medication gaps after a joint procedure.",
+        "evidence": "Discharge 2025-11-03 after a lower-extremity major joint replacement DRG; zero medication fills returned, so the medication list is unverified."
+      },
+      {
+        "step": "Review the deprivation index of 10 against its scale definition before deciding on any social needs referral.",
+        "reason": "The index's meaning and cutoffs are not provided, so it cannot be interpreted without the scale documentation.",
+        "evidence": "Member profile deprivation_index 10; state field AS."
+      }
+    ]
+  },
+  "CLM20250011390": {
+    "drafted_at": "2026-12-01T07:23:22",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09278708742229202,
+    "steps": [
+      {
+        "step": "Verify member identity, date of birth, and claim attribution before any clinical outreach.",
+        "reason": "A roughly 4-year-old member with hypertension and osteoarthritis codes on a heart failure discharge suggests a possible record mismatch.",
+        "evidence": "DOB 2021-04-18; 2025-10-15 IP claim, DRG Heart failure & shock w MCC, CCSR MUS004 Osteoarthritis, code FB83, endocrinology specialty; G120 coded as essential hypertension"
+      },
+      {
+        "step": "Obtain the hospital discharge summary and confirm the principal diagnosis and discharge medication list.",
+        "reason": "The claim codes conflict with each other, so the discharge documentation is needed to establish the actual diagnosis and regimen.",
+        "evidence": "2025-10-15 IP claim codes do not match DRG description; recent_meds returned no fills for the 12 months before discharge"
+      },
+      {
+        "step": "Call the parent or guardian to review heart failure symptoms, daily weights, fluid and sodium guidance, and discharge instructions.",
+        "reason": "The member is a young child, so the guardian is the appropriate source for symptoms, adherence, and home monitoring.",
+        "evidence": "Member age about 4 (DOB 2021-04-18); heart failure & shock w MCC discharge 2025-10-15"
+      },
+      {
+        "step": "Complete a full medication reconciliation with the caregiver, including medications filled outside the plan.",
+        "reason": "An empty pharmacy history for a heart failure admission cannot be taken as evidence of no medications, and a gap here is a major readmission risk.",
+        "evidence": "recent_meds returned an empty list for discharge date 2025-10-15"
+      },
+      {
+        "step": "Confirm a heart failure follow-up appointment is scheduled within the standard post-discharge window and ask the 9% readmission figure's source.",
+        "reason": "Four inpatient stays in about eight months, including two within 12 days in June, do not fit a 9% readmission estimate, so the risk figure needs checking and follow-up timing matters.",
+        "evidence": "IP claims 2025-02-03, 2025-06-01, 2025-06-13, 2025-10-15; URG claim 2025-08-21; risk_score 1.246 from member profile, 9% not returned by any tool"
+      }
+    ]
+  },
+  "CLM20250040575": {
+    "drafted_at": "2026-12-01T07:23:38",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09263684715108803,
+    "steps": [
+      {
+        "step": "Check the discharge summary to confirm the principal diagnosis, and flag the claim coding mismatches to claims/coding.",
+        "reason": "The index claim's diagnosis code and CCSR label don't match its pneumonia DRG, so the claims data can't be trusted for clinical decisions until verified.",
+        "evidence": "Index claim 2025-11-12: code Z9483, CCSR MUS004 Osteoarthritis, DRG Simple pneumonia & pleurisy w MCC. Other claims show the same mismatch, e.g., K860 on 2025-09-14 (pneumonia CCSR, joint replacement DRG) and 2025-07-03 (osteoarthritis CCSR, heart failure DRG)."
+      },
+      {
+        "step": "Ask the member about lisinopril adherence, including any stop, cost, or pharmacy access problem, and confirm she is taking it as prescribed.",
+        "reason": "The largest refill gap in the record suggests she may have been without this blood pressure medication for several weeks.",
+        "evidence": "Lisinopril 20 mg fills: 2025-06-24 then 2025-08-19, a gap of about 26 days beyond the 30-day supply. Refills were also 5 days late in April\u2013May and October."
+      },
+      {
+        "step": "Ask about missed apixaban doses and any bleeding symptoms, and confirm the indication and dose from the chart.",
+        "reason": "Anticoagulant gaps raise stroke and clot risk, and the indication isn't in the claims or pharmacy data.",
+        "evidence": "Eliquis 5 mg fills are monthly but late: gaps of about 5, 8, 4, and 6 days between fills from 2025-04-13 to 2025-10-01, and a short gap before the 2025-11-02 fill."
+      },
+      {
+        "step": "Schedule a post-discharge PCP visit within your facility's transitional care window, and ask the provider whether cardiology follow-up is needed to address heart failure and the repeat pneumonia-type episodes.",
+        "reason": "She has a heart failure history and a pneumonia-type episode in September and again in November, which raises readmission risk.",
+        "evidence": "Chronic systolic heart failure code I5022 with a cardiology visit on 2025-04-04; heart failure DRG on 2025-07-03; pneumonia-coded encounters on 2025-09-04, 2025-09-14, and the index admission 2025-11-12."
+      },
+      {
+        "step": "Screen for social needs (transportation, medication cost, food, housing) and confirm whether any discharge prescriptions were filled after 2025-11-12.",
+        "reason": "The tools have no social needs data, and pharmacy data ends at discharge, so post-discharge fills are unknown.",
+        "evidence": "Deprivation index 5 (scale not stated). Last fills in the data are 2025-11-02; no fills after the 2025-11-12 discharge are recorded."
+      }
+    ]
+  },
+  "CLM20250029418": {
+    "drafted_at": "2026-12-01T07:23:29",
+    "model": "claude-haiku-5-5",
+    "risk": 0.0926063798288919,
+    "steps": [
+      {
+        "step": "Verify the member's identity, age, and guardian or contact status before any outreach.",
+        "reason": "The DOB implies a minor while the gender and name fields conflict, so the call may need to go to a parent or guardian.",
+        "evidence": "Profile DOB 2014-05-06 (about 11 years old at discharge), gender M, name KIMBERLY HAAS, state MT."
+      },
+      {
+        "step": "Request the hospital discharge summary and discharge medication list, then reconcile it with what the member is actually taking.",
+        "reason": "Pharmacy data returned no medications, so the actual regimen is unknown.",
+        "evidence": "recent_meds returned an empty list for the year before the 2025-12-30 discharge."
+      },
+      {
+        "step": "Confirm a post-discharge follow-up visit with the PCP is scheduled, within your protocol's timeframe.",
+        "reason": "A follow-up visit after an inpatient pneumonia stay with an MCC is a standard readmission safeguard.",
+        "evidence": "2025-12-30 inpatient claim, Simple pneumonia & pleurisy w MCC, Internal Medicine, diagnosis code I7782; readmission risk 9% as reported by the nurse."
+      },
+      {
+        "step": "Screen the member for warning signs and adherence problems on the call, and ask about breathing, fever, oxygen needs, and fluid or weight changes.",
+        "reason": "Early symptom detection and adherence checks are the main ways to catch deterioration before readmission.",
+        "evidence": "Two pneumonia admissions (2025-04-24 and 2025-12-30) and heart failure and shock stays (2025-08-06 SNF, 2025-11-19 inpatient) in the past eight months."
+      },
+      {
+        "step": "Assess social needs (transportation, pharmacy access, cost, caregiver support) and ask PCP to review recurrent pneumonia and heart failure history once diagnoses are verified.",
+        "reason": "Social barriers and recurrent admissions raise readmission risk, and several diagnosis codes conflict with their descriptions, so clinical review should confirm them.",
+        "evidence": "Deprivation index 7 (scale not specified in data); claim diagnosis codes do not match CCSR descriptions (e.g., Z9483 listed with osteoarthritis but a heart failure DRG)."
+      }
+    ]
+  },
+  "CLM20250023988": {
+    "drafted_at": "2026-12-01T07:23:31",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09259411202549057,
+    "steps": [
+      {
+        "step": "Verify the member's identity, DOB, and gender with the data team before acting on this record.",
+        "reason": "The profile shows a DOB that makes the member about 8 months old and a gender of F for a name that doesn't match, so the record may belong to someone else.",
+        "evidence": "MBR2025008424: name JONATHAN MCCORMICK, DOB 2025-02-22, gender F, state DC, risk score 1.725, deprivation index 6."
+      },
+      {
+        "step": "Check the 2025-10-17 discharge diagnosis and DRG against the chart.",
+        "reason": "The inpatient claim's diagnosis code does not match its heart failure DRG, so the discharge reason is uncertain.",
+        "evidence": "Claim 2025-10-17 (IP): diagnosis code A480 described as CIR007 Essential hypertension, but MS-DRG listed as Heart failure & shock w CC."
+      },
+      {
+        "step": "Reconcile heart failure medications by calling the member or caregiver and the pharmacy.",
+        "reason": "No medication fills are on record, so it is unknown whether discharge prescriptions were filled or taken.",
+        "evidence": "recent_meds returned no records for the period around the 2025-10-17 discharge."
+      },
+      {
+        "step": "Schedule a follow-up visit soon after discharge, timed per your protocol.",
+        "reason": "Utilization is high even though the stated readmission risk is low, with several urgent and inpatient encounters in the last few months.",
+        "evidence": "Claims: URG 2025-10-02, URG 2025-10-08, IP 2025-10-17, IP 2025-08-31, IP 2025-03-22; the 9% readmission risk was provided in the request and is not in the tool data."
+      },
+      {
+        "step": "Screen for social needs such as transportation, food, cost, and caregiver support.",
+        "reason": "Social barriers can prevent follow-up visits and medication use after a heart failure discharge.",
+        "evidence": "Profile deprivation index of 6 in state DC (the tool does not give the scale)."
+      }
+    ]
+  },
+  "CLM20250019088": {
+    "drafted_at": "2026-12-01T07:23:35",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09254476369631687,
+    "steps": [
+      {
+        "step": "Verify the member record and the source of the 9% readmission risk with the chart or care team before acting on it.",
+        "reason": "Several records don't match, so acting on them unchecked could send the nurse after the wrong problem.",
+        "evidence": "Profile sex is M but prenatal vitamin fills occurred 2025-04-06 and 2025-07-09; the 2025-12-29 claim pairs code A065 (labeled essential hypertension) with a heart failure & shock DRG; the 9% figure did not come from the tools, which show risk score 1.265 with no percentage."
+      },
+      {
+        "step": "Call the member to confirm whether he has been taking furosemide since October and whether he has any supply at home.",
+        "reason": "The furosemide fill history stops, so he may have run out of his diuretic before this admission.",
+        "evidence": "Furosemide 40 mg filled monthly April to September 2025, last fill 2025-09-25 for a 30-day supply, with no October, November, or December fills."
+      },
+      {
+        "step": "Reconcile discharge medications with the member and the discharging team, and confirm lisinopril refills are in place.",
+        "reason": "Discharge prescriptions will not appear in the pharmacy data, and the lisinopril supply runs out in early January.",
+        "evidence": "Lisinopril 20 mg last filled 2025-10-05 with a 90-day supply, which ends around 2026-01-03; the pharmacy data runs only through 2025-10-05; fills show only lisinopril and furosemide for heart failure."
+      },
+      {
+        "step": "Ask the PCP or cardiology to set a follow-up visit within the next 7 to 14 days and decide whether labs or a weight and symptom plan are needed.",
+        "reason": "This is his third inpatient stay of 2025 and his second heart-related stay in about 10 weeks, so early follow-up is a prudent safety step, with timing set by the prescriber.",
+        "evidence": "Inpatient claims on 2025-08-29, 2025-10-18 (heart failure without CC/MCC, about 10 weeks before this stay), and 2025-12-29 (heart failure & shock w MCC)."
+      },
+      {
+        "step": "Screen for transportation, pharmacy access, medication cost, and access to a scale, and refer for social needs support if a barrier comes up.",
+        "reason": "Barriers to follow-up visits, refills, and daily weights are common causes of readmission in heart failure.",
+        "evidence": "Member lives in WV with a deprivation index of 2; the tool does not give the scale, so the value needs context before it is interpreted."
+      }
+    ]
+  },
+  "CLM20250022182": {
+    "drafted_at": "2026-12-01T07:23:36",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09237359269620408,
+    "steps": [
+      {
+        "step": "Call the member and confirm which discharge medications he received, where he filled them, and whether he is taking them.",
+        "reason": "A heart failure discharge with no pharmacy fills is the most urgent safety gap, and the claims data may be incomplete.",
+        "evidence": "recent_meds returned an empty list for the period after the 2025-10-06 discharge; DRG is Heart failure & shock w MCC."
+      },
+      {
+        "step": "Escalate to the prescriber or care team the same day if he has no heart failure medications, and request medication reconciliation and access support.",
+        "reason": "Missing heart failure medications after discharge raises the chance of decompensation and another admission.",
+        "evidence": "No fills on record; second heart failure admission in 2025."
+      },
+      {
+        "step": "Schedule an early follow-up visit and confirm the date with him.",
+        "reason": "Two heart failure admissions within about six months indicate high readmission risk that calls for close follow-up.",
+        "evidence": "Heart failure & shock w MCC admissions on 2025-04-24 and 2025-10-06; the 9% readmission risk was provided by the user and is not in the tool data."
+      },
+      {
+        "step": "Ask about symptoms and self-management: weight changes, swelling, breathlessness, when to call, and whether he has a home scale.",
+        "reason": "Early symptom recognition and daily monitoring are key to preventing another heart failure readmission.",
+        "evidence": "Both 2025 admissions were for heart failure; these details are not in the available records and must be asked directly."
+      },
+      {
+        "step": "Screen for social barriers, including medication cost, transportation, food, and phone access, and refer to social work or benefits support if needed.",
+        "reason": "Social barriers can explain missed medications and visits, and the deprivation index suggests they may be present.",
+        "evidence": "Area deprivation index 8; Hawaii residence; no pharmacy fills on record."
+      }
+    ]
+  },
+  "CLM20250049634": {
+    "drafted_at": "2026-12-01T07:23:50",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09230793943100828,
+    "steps": [
+      {
+        "step": "Reconcile discharge heart failure medications with the member and the discharge summary, and confirm with the prescriber any HF drugs that were prescribed but not filled.",
+        "reason": "The pharmacy record shows no heart failure medications in the year before discharge, which could mean a missed prescription or fills made elsewhere.",
+        "evidence": "All paid fills are inhalers: Advair Diskus 250/50 (last 2025-10-16), Spiriva HandiHaler 18 mcg (last 2025-10-03), Albuterol HFA (last 2025-09-27). Discharge date 2025-10-19 for heart failure & shock w CC."
+      },
+      {
+        "step": "Confirm the member has enough inhaler supply and can refill on time.",
+        "reason": "Based on 30-day supplies, the albuterol and Spiriva fills may already be running out.",
+        "evidence": "Albuterol filled 2025-09-27 runs out around 2025-10-27; Spiriva filled 2025-10-03 runs out around 2025-11-02."
+      },
+      {
+        "step": "Book a post-discharge follow-up visit with the PCP or cardiology and confirm transportation to it.",
+        "reason": "No cardiology care appears in the past year, and a timely follow-up visit is a key readmission safeguard.",
+        "evidence": "All listed providers are Internal Medicine; the claims record ends at the 2025-10-19 discharge, so no post-discharge visit is visible."
+      },
+      {
+        "step": "Review the recent pneumonia admission and consider respiratory follow-up alongside the heart failure plan.",
+        "reason": "Two inpatient stays about two weeks apart are a significant readmission signal, and the inhaler regimen suggests chronic lung disease.",
+        "evidence": "Inpatient claim dated 2025-10-05 for simple pneumonia w MCC, about two weeks before the 2025-10-19 heart failure admission; regular fills of Advair, Spiriva, and albuterol."
+      },
+      {
+        "step": "Screen for social barriers such as transportation, medication cost, and reliable phone access.",
+        "reason": "Social barriers can prevent medication adherence and follow-up attendance, which affects readmission risk.",
+        "evidence": "Deprivation index is 3 (scale not defined in the tool output); no social needs are documented in the record."
+      }
+    ]
+  },
+  "CLM20250018375": {
+    "drafted_at": "2026-12-01T07:23:48",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09228084987330691,
+    "steps": [
+      {
+        "step": "Verify the member's identity and record details (name, date of birth, sex) with the member or guardian and the health plan's member services team before any outreach.",
+        "reason": "The profile's name, sex, and age do not match each other, so outreach could reach the wrong person or rely on bad data.",
+        "evidence": "Profile lists JEFFREY SCHNEIDER, gender F, DOB 2009-05-02 (about age 16); index claim dated 2025-10-05 for DRG 'Major joint replacement or reattachment of lower extremity w/o MCC'."
+      },
+      {
+        "step": "Obtain the discharge summary and operative note from the discharging hospital to confirm the procedure, operating surgeon, discharge medications, weight-bearing status, and any anticoagulation or DVT prophylaxis plan.",
+        "reason": "The claims data cannot show these clinical details, and the discharge plan determines what the nurse should check on the call.",
+        "evidence": "Index stay 2025-10-05, inpatient, dx code A0104 (labeled osteoarthritis), provider specialty Internal Medicine for a surgical DRG; no surgical provider appears in the claims."
+      },
+      {
+        "step": "Complete medication reconciliation by asking the member what was prescribed at discharge and whether it was picked up, and contact the pharmacy or discharging hospital if fills are missing.",
+        "reason": "No medication fills appear in the year before discharge, so it is unknown whether post-operative medications were obtained.",
+        "evidence": "Medication history query for the period before 2025-10-05 returned an empty list."
+      },
+      {
+        "step": "Confirm the operating surgeon's post-operative follow-up visit is scheduled, and help book it if it is not.",
+        "reason": "Surgical follow-up is the standard post-joint-replacement check, and the claims do not show a surgical provider to confirm it.",
+        "evidence": "Index claim provider specialty is Internal Medicine; the DRG is a surgical joint replacement, and the earlier inpatient claim on 2025-04-11 has the same DRG with a pneumonia diagnosis code L00."
+      },
+      {
+        "step": "Make an early outreach call within the first few days after discharge to check pain control, wound status, mobility, and home support, and to review warning signs such as fever, calf pain or swelling, shortness of breath, wound drainage, or uncontrolled pain.",
+        "reason": "Early contact after a joint replacement is the main way to catch complications and readmissions before they escalate, and this member's readmission risk is 9%.",
+        "evidence": "Readmission risk 9% for the 2025-10-05 discharge (profile risk score 0.1); deprivation index 8 on the profile, which may indicate social barriers to follow-up."
+      }
+    ]
+  },
+  "CLM20250024544": {
+    "drafted_at": "2026-12-01T07:23:50",
+    "model": "claude-haiku-5-5",
+    "risk": 0.0922350051849283,
+    "steps": [
+      {
+        "step": "Verify the member's identity, date of birth, and discharge diagnosis and procedure with the hospital discharge summary before the call.",
+        "reason": "The record shows an 11-year-old with a joint or lower-extremity procedure, which is unusual and needs confirmation before any plan is made.",
+        "evidence": "DOB 2014-07-10 (about 11 years old on 2025-12-05); DRG 'Major joint replacement or reattachment of lower extremity w/o MCC'; diagnosis code 1A00 with CCSR 'RSP002 - Pneumonia (excluding tuberculosis)'; provider specialty 'Pharmacy' on an inpatient claim dated 2025-12-05."
+      },
+      {
+        "step": "Confirm who the parent or guardian is and get consent to discuss care with them.",
+        "reason": "The member appears to be a minor, so the nurse needs an authorized adult to receive discharge instructions and medication details.",
+        "evidence": "Member JILL TORRES, F, DOB 2014-07-10, state OR; the profile contains no guardian or contact information."
+      },
+      {
+        "step": "Reconcile medications on the call by asking the caregiver for the discharge medication list and everything given at home, then compare it with the discharge paperwork.",
+        "reason": "The pharmacy data shows no fills at all, so it cannot confirm what was prescribed or is being taken.",
+        "evidence": "Medication query for the year before the 2025-12-05 discharge returned an empty list; the claim includes no pharmacy fills."
+      },
+      {
+        "step": "Ask the caregiver about the reason for admission and home instructions, including any antibiotics and the warning signs for pneumonia or post-procedure complications.",
+        "reason": "The diagnosis and procedure conflict, so the home plan must match what was actually treated.",
+        "evidence": "Diagnosis code 1A00 with CCSR pneumonia versus a joint or lower-extremity DRG on the same 2025-12-05 inpatient claim."
+      },
+      {
+        "step": "After verification, schedule the follow-up visit the discharge plan specifies and screen for social needs such as transportation, caregiver support, and medication access.",
+        "reason": "A confirmed plan lets the nurse book the right follow-up, and the 9% readmission risk you reported was not verified by these tools.",
+        "evidence": "Readmission risk 9% reported in the request, not returned by the tools; risk score 1.65 and deprivation index 10 on the profile, with no social-needs data available."
+      }
+    ]
+  },
+  "CLM20250039036": {
+    "drafted_at": "2026-12-01T07:23:52",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09192341465822941,
+    "steps": [
+      {
+        "step": "Verify the member's identity, date of birth, and coding with the data team before acting on this record.",
+        "reason": "The DOB implies a child about 22 months old, and several diagnosis codes and DRGs don't match their descriptions.",
+        "evidence": "DOB 2023-12-02; index claim 2025-10-19 lists diagnosis code O032 described as pneumonia; 2025-07-24 claim pairs I2601 with 'Simple pneumonia & pleurisy w MCC'; a heart-failure claim has 'Pharmacy' as provider specialty."
+      },
+      {
+        "step": "Call the parent or caregiver to reconcile discharge medications, confirming every prescribed medicine, including any antibiotic, was filled and is being given as directed.",
+        "reason": "The pharmacy history is empty, so fills cannot be confirmed from the record.",
+        "evidence": "Medication query for discharge date 2025-10-19 returned no records; index admission was Simple pneumonia & pleurisy w MCC."
+      },
+      {
+        "step": "Request the hospital discharge medication list and summary to compare against what the family reports.",
+        "reason": "The discharge list is the authoritative source when the pharmacy feed is missing data.",
+        "evidence": "Discharge date 2025-10-19; no fill records returned for the year before discharge."
+      },
+      {
+        "step": "Confirm a post-discharge follow-up visit with the pediatric PCP is scheduled, and set the timing with the provider.",
+        "reason": "Early follow-up after pneumonia admission is standard practice, and the timing is a clinical decision.",
+        "evidence": "Index inpatient stay 2025-10-19, Internal Medicine; reported readmission risk 9% (source not verified)."
+      },
+      {
+        "step": "Once the data is verified, have the care team review the utilization pattern and screen the family for social barriers to follow-up.",
+        "reason": "If the claims are accurate, repeated encounters warrant coordination, and social barriers could affect follow-up.",
+        "evidence": "Seven claims from 2025-04-28 to 2025-10-19 across inpatient, observation, and outpatient channels; deprivation index 9 (scale not provided); state TN."
+      }
+    ]
+  },
+  "CLM20250045184": {
+    "drafted_at": "2026-12-01T07:23:55",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09154928064186628,
+    "steps": [
+      {
+        "step": "Verify the actual diagnosis with the discharging hospital or the discharge summary before planning care.",
+        "reason": "The claim pairs a heart failure DRG with a diagnosis code that the CCSR labels as osteoarthritis, so the record is internally inconsistent.",
+        "evidence": "Inpatient claim 2025-11-30: DRG 'Heart failure & shock w CC', diagnosis code G546, CCSR 'MUS004 - Osteoarthritis', Internal Medicine."
+      },
+      {
+        "step": "Confirm the member's age and identify pediatric cardiology or pediatric providers involved in care, and plan the call with the parent or guardian.",
+        "reason": "The member is a minor, so the clinical team and the person who manages medications and appointments should be pediatric-appropriate.",
+        "evidence": "Date of birth 2014-09-29 (about 11 years old at discharge); male; Iowa."
+      },
+      {
+        "step": "Reconcile all current medications with the guardian, comparing their list against the hospital discharge medication list.",
+        "reason": "Claims data cannot show what the family is actually giving, and the pharmacy record is empty, so it cannot be used for reconciliation.",
+        "evidence": "Medication records for the year before 2025-11-30 returned no fills."
+      },
+      {
+        "step": "Confirm a post-discharge follow-up appointment is scheduled, and arrange one if none exists.",
+        "reason": "No outpatient encounters appear in the prior year, so there is no documented recent visit and no evidence a follow-up is booked.",
+        "evidence": "Only one claim returned (the 2025-11-30 inpatient stay); no outpatient or office visit claims in the lookback window."
+      },
+      {
+        "step": "Screen for social barriers such as transportation, food, medication cost and caregiver capacity.",
+        "reason": "Social barriers can prevent a child from attending follow-up visits or taking medications, which raises readmission risk.",
+        "evidence": "Area deprivation index 7 (scale not defined in the data, so interpret against program criteria); risk score 1.495 (no reference scale provided)."
+      }
+    ]
+  },
+  "CLM20250023236": {
+    "drafted_at": "2026-12-01T07:24:10",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09132556420320423,
+    "steps": [
+      {
+        "step": "Verify member identity and record accuracy with the member or discharging facility before any clinical outreach.",
+        "reason": "The record has conflicting identifiers, so the call could reach the wrong person or act on mis-keyed data.",
+        "evidence": "DOB 2008-06-09 implies age about 17 at discharge on 2025-11-13; gender coded M with name Andrea Duffy; state 'PW' is not a U.S. state code; codes such as 5A00, O1002, O0000 and S14111A are not standard ICD-10-CM; the 2025-11-13 inpatient claim has a pneumonia CCSR description under a heart failure DRG; the 9% readmission figure does not appear in tool output (profile risk_score 0.623)."
+      },
+      {
+        "step": "Reconcile discharge medications on the call, specifically asking about heart failure drugs and whether discharge prescriptions were filled.",
+        "reason": "No heart failure medications appear in the 12-month fill history, so the member may be without prescribed therapy after discharge.",
+        "evidence": "Fill history includes only Advair Diskus 250/50, albuterol HFA and escitalopram 10 mg; no diuretics, beta-blockers, ACE/ARB/ARNI or SGLT2 inhibitors; discharge on 2025-11-13 for heart failure and shock without CC/MCC."
+      },
+      {
+        "step": "Arrange an early post-discharge follow-up visit with primary care or cardiology, and obtain the discharge summary and instructions from the hospital.",
+        "reason": "Two inpatient or observation stays within about three weeks indicate high recent utilization and a need for close follow-up.",
+        "evidence": "Stays on 2025-09-28 (OBS), 2025-10-23 (IP) and 2025-11-13 (IP) with heart failure DRG; the 10-23 and 11-13 stays are 21 days apart; general practice often targets within 7 days for heart failure, subject to local protocol."
+      },
+      {
+        "step": "Screen mood and ask about escitalopram continuity, and refer to behavioral health if indicated.",
+        "reason": "A depression diagnosis is on record and the antidepressant supply appears to have lapsed before discharge.",
+        "evidence": "Psychiatry visit 2025-05-23 with diagnosis F329 (depression, unspecified); escitalopram 10 mg 90-day fills on 2025-04-22 and 2025-07-29 with no refill after; supply would have ended around late October 2025."
+      },
+      {
+        "step": "Ask about barriers to refills, including cost, transport and pharmacy access, and ask about the Advair refill gaps.",
+        "reason": "Refill intervals suggest possible nonadherence, which may be driven by access or cost barriers rather than member choice.",
+        "evidence": "Advair Diskus 250/50 fills on 2025-04-14, 05-21, 06-23, 07-25, 09-03, 09-30 and 11-01 show gaps of roughly 27 to 40 days; the last 30-day supply from 2025-11-01 would have run out around 2025-12-01; deprivation index 3 (scale not specified)."
+      }
+    ]
+  },
+  "CLM20250048055": {
+    "drafted_at": "2026-12-01T07:24:03",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09089255927775158,
+    "steps": [
+      {
+        "step": "Verify the member record against the hospital discharge summary, confirming identity, date of birth, and discharge details.",
+        "reason": "The records conflict on diagnosis and age, so the data may belong to the wrong member or be miscoded.",
+        "evidence": "DOB 2018-12-31 (about age 6 at discharge); claim 2025-10-08 DRG 'Heart failure & shock w CC' with diagnosis code G8100 and CCSR 'MUS004 - Osteoarthritis'."
+      },
+      {
+        "step": "Ask the hospital or claims team to review the G8100 diagnosis coding and the heart failure DRG.",
+        "reason": "The diagnosis code, CCSR description, and DRG do not agree, so the coded diagnosis needs correction before any care decisions.",
+        "evidence": "Diagnosis code G8100; CCSR 'MUS004 - Osteoarthritis'; DRG 'Heart failure & shock w CC'; provider specialty Internal Medicine."
+      },
+      {
+        "step": "Call the parent or guardian to confirm the child's diagnosis, discharge instructions, and current symptoms, escalating to the clinical team right away if symptoms are present.",
+        "reason": "The member profile lists no contact, and the parent is the only source who can confirm the actual condition and status.",
+        "evidence": "Profile lists no caregiver contact; claim 2025-10-08 inpatient discharge; profile risk score 0.46."
+      },
+      {
+        "step": "Complete a medication reconciliation using the discharge medication list, the parent's bottles, and the pharmacy.",
+        "reason": "No medications were filled in the year before discharge, so the claims data cannot show what the child is taking.",
+        "evidence": "Recent medications query returned no records for the period before the 2025-10-08 discharge."
+      },
+      {
+        "step": "Schedule a follow-up visit with primary care or the discharging team, following the discharge instructions, and involve pediatric cardiology if heart failure is confirmed.",
+        "reason": "A timely follow-up after an inpatient stay is the main safeguard against readmission, and the right specialist depends on the confirmed diagnosis.",
+        "evidence": "Single inpatient claim dated 2025-10-08; no prior-year claims in the record; provider specialty Internal Medicine; the 9% readmission figure cited by the user is not in tool output."
+      }
+    ]
+  },
+  "CLM20250012976": {
+    "drafted_at": "2026-12-01T07:24:03",
+    "model": "claude-haiku-5-5",
+    "risk": 0.09085368476458705,
+    "steps": [
+      {
+        "step": "Verify the medication history before the call and confirm whether the pharmacy feed is complete.",
+        "reason": "A heart failure discharge with no fills on record is either a serious adherence gap or a data problem, and both need to be resolved first.",
+        "evidence": "recent_meds returned an empty list for the year before the 2025-10-24 discharge; discharge DRG is Heart failure & shock w CC."
+      },
+      {
+        "step": "Reconcile medications with the member directly, comparing the discharge medication list against what he is actually taking and whether he filled his discharge prescriptions.",
+        "reason": "Without fill data, the member's own report and the discharge list are the only reliable sources.",
+        "evidence": "recent_meds empty; discharge on 2025-10-24 for Heart failure & shock w CC."
+      },
+      {
+        "step": "Check the discharge summary to confirm the primary diagnosis before building the call around heart failure education.",
+        "reason": "The claim codes conflict with the DRG, so the true reason for admission is unclear.",
+        "evidence": "2025-10-24 inpatient claim has DRG Heart failure & shock w CC but diagnosis code P2881 with CCSR category Osteoarthritis; other claims show joint replacement DRGs billed under Cardiology and Pharmacy."
+      },
+      {
+        "step": "Ask about recovery from the recent orthopedic procedure, including mobility, pain control, home therapy, and any scheduled orthopedic follow-up.",
+        "reason": "A major joint replacement about five weeks before this discharge can affect mobility, medication needs and readmission risk.",
+        "evidence": "Inpatient major joint replacement DRG claim dated 2025-09-15; discharge on 2025-10-24."
+      },
+      {
+        "step": "Book a post-discharge follow-up visit and call, and screen for social barriers such as transportation, medication cost, food access and home support, referring to social work if any arise.",
+        "reason": "Early follow-up and addressing social barriers are standard ways to reduce readmission risk, and the deprivation index suggests possible barriers.",
+        "evidence": "Deprivation index 3 (scale not specified in tool output); readmission risk reported at 9%; discharge 2025-10-24. Follow-up timing follows general heart failure practice, not tool output."
+      }
+    ]
+  }
+}

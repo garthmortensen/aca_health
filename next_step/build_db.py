@@ -12,7 +12,7 @@ import os
 
 import duckdb
 
-from next_step.db import DB_PATH, FEEDBACK_DDL
+from next_step.db import DB_PATH, FEEDBACK_DDL, RUN_DDL
 from pbm.build_db import postgres_dsn
 
 IP_MEMBERS = "member_id in (select member_id from pg.dw.fct_claim where channel = 'IP')"
@@ -43,6 +43,7 @@ def build(path: str = DB_PATH) -> None:
         print(f"dw.{name}: {conn.execute(f'select count(*) from dw.{name}').fetchone()[0]} rows")
 
     conn.execute(FEEDBACK_DDL)
+    conn.execute(RUN_DDL)
     conn.execute("detach pg")
     conn.close()
     print(f"Wrote {path}")

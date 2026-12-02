@@ -24,7 +24,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from next_step import warehouse
-from next_step.db import CONFIG, HERE, rows
+from next_step.db import CONFIG, HERE, RUN_DDL, connect, rows
 
 MODEL_PATH = os.path.join(HERE, "data", "model.joblib")
 FEATURES = CONFIG["features"]
@@ -35,6 +35,11 @@ def split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Past discharges train the model. Recent ones are the worklist."""
     recent = pd.to_datetime(df["discharge_date"]) >= pd.Timestamp(CONFIG["worklist_from"])
     return df[~recent], df[recent]
+
+
+def worklist(model, df: pd.DataFrame, n: int = K) -> pd.DataFrame:
+    """The n riskiest recent discharges, riskiest first."""
+    return score(model, split(df)[1]).head(n)
 
 
 def with_feedback(df: pd.DataFrame) -> pd.DataFrame:
@@ -118,12 +123,29 @@ def report(model, holdout: pd.DataFrame) -> dict:
 
 
 def retrain() -> dict:
-    """Train on earlier past discharges plus the nurse-labelled recent ones, save, and report on the holdout."""
+    """Train on earlier past discharges plus the nurse-labelled recent ones, save, and report on the holdout.
+    Also trains a baseline without the nurse labels, and records both so performance can be tracked over time."""
     past, recent = split(with_feedback(warehouse.discharges()))
     earlier, holdout = holdout_split(past)
-    model = train(pd.concat([earlier, recent[recent["call_needed"].notna()]]))
+    labelled = recent[recent["call_needed"].notna()]
+    baseline = report(train(earlier), holdout)
+    model = train(pd.concat([earlier, labelled]))
     joblib.dump(model, MODEL_PATH)
-    return report(model, holdout)
+    result = report(model, holdout)
+    with connect() as conn:
+        conn.execute(RUN_DDL)
+        conn.execute("""insert into model_run (nurse_labels, needed_rate, auc, precision_at_k, baseline_auc, baseline_precision_at_k)
+                        values (?, ?, ?, ?, ?, ?)""",
+                     [len(labelled), float(labelled["call_needed"].mean()) if len(labelled) else None,
+                      result["auc"], result["precision_at_k"], baseline["auc"], baseline["precision_at_k"]])
+    return result
+
+
+def run_history() -> pd.DataFrame:
+    """Every recorded retrain, oldest first."""
+    with connect() as conn:
+        conn.execute(RUN_DDL)
+        return conn.execute("select * from model_run order by run_id").df()
 
 
 def current_report() -> dict:
