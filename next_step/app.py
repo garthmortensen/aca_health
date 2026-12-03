@@ -627,17 +627,17 @@ def card_member() -> None:
 ABOUT_DOT = """
 digraph {
   rankdir=LR; bgcolor="transparent"; nodesep=0.35; ranksep=0.45;
-  node [shape=box style="rounded,filled" fontname="sans-serif" fontsize=11 color="#888888" penwidth=1];
-  edge [color="#888888" fontname="sans-serif" fontsize=9 fontcolor="#888888"];
+  node [shape=box style="rounded,filled" fontname="sans-serif" fontsize=11 fontcolor="white" color="#888888" penwidth=1];
+  edge [color="#888888" fontname="sans-serif" fontsize=9 fontcolor="white"];
 
-  subgraph cluster_night { label="Before the shift (batch)"; fontname="sans-serif"; fontsize=10; fontcolor="#888888"; color="#88888866"; style=dashed;
+  subgraph cluster_night { label="Before the shift (batch)"; fontname="sans-serif"; fontsize=10; fontcolor="white"; color="#88888866"; style=dashed;
     wh   [label="Warehouse\nclaims, pharmacy, members" fillcolor="#7aa6d633"];
     feat [label="Features + readmission label\nplain SQL" fillcolor="#7aa6d633"];
     logit [label="Logistic regression\nranks discharges by risk" fillcolor="#e0a53a33"];
     list [label="Call list\n#1 to #25" fillcolor="#7aa6d633"];
     agent [label="AI agent (Claude)\nreads warehouse with tools,\ndrafts next steps + evidence" fillcolor="#9b7ad633"];
   }
-  subgraph cluster_day { label="During the shift (the app)"; fontname="sans-serif"; fontsize=10; fontcolor="#888888"; color="#88888866"; style=dashed;
+  subgraph cluster_day { label="During the shift (the app)"; fontname="sans-serif"; fontsize=10; fontcolor="white"; color="#88888866"; style=dashed;
     nurse [label="Nurse reviews draft,\ncalls the member,\nrecords results" fillcolor="#5fae7a33"];
     fb [label="Feedback table\nwas the call needed?" fillcolor="#7aa6d633"];
   }
