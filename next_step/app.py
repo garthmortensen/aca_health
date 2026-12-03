@@ -623,6 +623,70 @@ def card_member() -> None:
     member_detail(d)
 
 
+# The About page's flowchart. Colors mark who does each step: deterministic code, AI, the ML model, or the nurse
+ABOUT_DOT = """
+digraph {
+  rankdir=LR; bgcolor="transparent"; nodesep=0.35; ranksep=0.45;
+  node [shape=box style="rounded,filled" fontname="sans-serif" fontsize=11 color="#888888" penwidth=1];
+  edge [color="#888888" fontname="sans-serif" fontsize=9 fontcolor="#888888"];
+
+  subgraph cluster_night { label="Before the shift (batch)"; fontname="sans-serif"; fontsize=10; fontcolor="#888888"; color="#88888866"; style=dashed;
+    wh   [label="Warehouse\nclaims, pharmacy, members" fillcolor="#7aa6d633"];
+    feat [label="Features + readmission label\nplain SQL" fillcolor="#7aa6d633"];
+    logit [label="Logistic regression\nranks discharges by risk" fillcolor="#e0a53a33"];
+    list [label="Call list\n#1 to #25" fillcolor="#7aa6d633"];
+    agent [label="AI agent (Claude)\nreads warehouse with tools,\ndrafts next steps + evidence" fillcolor="#9b7ad633"];
+  }
+  subgraph cluster_day { label="During the shift (the app)"; fontname="sans-serif"; fontsize=10; fontcolor="#888888"; color="#88888866"; style=dashed;
+    nurse [label="Nurse reviews draft,\ncalls the member,\nrecords results" fillcolor="#5fae7a33"];
+    fb [label="Feedback table\nwas the call needed?" fillcolor="#7aa6d633"];
+  }
+  retrain [label="Retrain\nnurse labels + readmissions,\nscored on held-out discharges" fillcolor="#e0a53a33"];
+
+  wh -> feat -> logit -> list -> agent -> nurse -> fb;
+  fb -> retrain [label="labels"];
+  retrain -> logit [label="new model"];
+  wh -> retrain [label="30-day readmissions" style=dashed];
+}
+"""
+
+
+def about_page() -> None:
+    """A mile-high view: what is deterministic, where AI acts, and how the model learns."""
+    st.subheader("How it works")
+    st.caption("Each box is colored by who does the work.")
+    legend = st.columns(4)
+    for col, (color, name, what) in zip(legend, [
+            ("#7aa6d6", "Deterministic", "SQL and code. Same input, same output."),
+            ("#e0a53a", "ML model", "Logistic regression, retrained from feedback."),
+            ("#9b7ad6", "AI (generative)", "Drafts next steps. Recommends only."),
+            ("#5fae7a", "Nurse", "Decides every step, labels every call.")]):
+        col.markdown(f"<span style='color:{color};font-size:1.3rem'>■</span> **{name}**  \n:gray[{what}]",
+                     unsafe_allow_html=True)
+    st.graphviz_chart(ABOUT_DOT, width="stretch")
+
+    st.markdown("""
+**Deterministic.** The warehouse snapshot, the features, the readmission label, the call list order, the badges and
+every saved answer are plain SQL and code. They can be audited and give the same result every time.
+
+**The ML model ranks.** A logistic regression scores each recent discharge for 30-day readmission risk. The top 25
+are the day's call list. It is explainable: each card shows the features that pushed the risk up.
+
+**AI drafts.** Before the shift, a Claude agent reads each member's claims and pharmacy fills with three warehouse
+tools and drafts up to five next steps, each with its reason and evidence. It runs once, ahead of time: the app
+only loads the drafts, so nothing generative happens while the nurse works.
+
+**The nurse decides.** The nurse edits or drops each step, makes the call, and records what happened. Nothing reaches
+the member unless the nurse acts on it.
+
+**The loop.** "Was this call needed?" becomes the model's label for that discharge, in place of the readmission.
+Retraining refits the model on earlier discharges plus these labels, so similar members rank higher or lower on
+future lists. Every retrain is scored on held-out discharges against real readmissions, never on nurse labels,
+so the feedback can't make the model look better than it is. Step answers, notes and how the conversation went
+never train the model.
+""")
+
+
 def shortcuts_page() -> None:
     """The keyboard shortcuts, for nurses to review and learn."""
     st.subheader("Keyboard shortcuts")
@@ -642,6 +706,7 @@ def shortcuts_page() -> None:
 PAGES = {"worklist": st.Page(card_worklist, title="Call list", url_path="worklist", default=True),
          "member": st.Page(card_member, title="Member", url_path="member", visibility="hidden"),
          "model": st.Page(model_tab, title="Model", url_path="model"),
+         "about": st.Page(about_page, title="About", url_path="about"),
          "shortcuts": st.Page(shortcuts_page, title="Shortcuts", url_path="shortcuts")}
 
 # Bigger click targets: nurses often work with one hand on a headset

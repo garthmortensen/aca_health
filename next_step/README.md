@@ -39,7 +39,7 @@ flowchart LR
 
 ## The nurse's workflow
 
-The app has four pages in a top navbar: **Call list**, a member's page (opened from the list), **Model** and **Shortcuts**.
+The app has a top navbar: **Call list**, **Model**, **About** (a one-diagram overview of what is deterministic, where AI acts, and how the model learns) and **Shortcuts**. A member's page opens from the call list.
 
 **Call list.** One card per member, numbered **#1 to #25** by modeled risk (#1 is the riskiest). The number stays with the member all day. Each card shows the risk, colored green to red, the features that pushed it up, and badges for what has happened so far: a finished call, "Voicemail ×2", "No answer ×1", a pending callback, or "Last call: upset or angry". A progress bar counts finished calls. Members snoozed with **Call back later** move to the bottom until their callback time.
 
@@ -93,7 +93,7 @@ A "not needed" label is the one that needs care. It teaches the model to call si
 | `predraft.py` | Drafts next steps ahead of the shift for the top `predraft_size` (30) discharges and saves them to `data/drafts.json`. The app only loads this file. |
 | `seed_demo.py` | Demo call history (voicemails, callbacks, finished calls) so the call list shows badges. Signed "Clara Barton (demo)"; `--remove` deletes it. |
 | `agent.py` | The two-node graph: `draft` (agent with tools) and `review` (pause for the nurse). |
-| `app.py` | The pages: Call list, the member's call page, Model, and Shortcuts. |
+| `app.py` | The pages: Call list, the member's call page, Model, About and Shortcuts. |
 | `requirements.txt` | Dependencies for Streamlit Community Cloud. scikit-learn is pinned to the version `data/model.joblib` was saved with. |
 
 ## Run it
