@@ -4,6 +4,8 @@ A Streamlit app for a **transitional care nurse**: the person who calls members 
 
 The AI only recommends. The nurse decides.
 
+Live app: https://acahealth-next-step.streamlit.app/
+
 ## Why this use case first
 
 In the industry this kind of system is usually called **next best action (NBA)**: a recommendation of the most useful next step for a member, delivered as **clinical decision support (CDS)**. This app sits in **transitions of care (TOC)**, the follow-up after a hospital discharge.

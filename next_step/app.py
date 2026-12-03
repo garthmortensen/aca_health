@@ -681,9 +681,7 @@ the member unless the nurse acts on it.
 
 **The loop.** "Was this call needed?" becomes the model's label for that discharge, in place of the readmission.
 Retraining refits the model on earlier discharges plus these labels, so similar members rank higher or lower on
-future lists. Every retrain is scored on held-out discharges against real readmissions, never on nurse labels,
-so the feedback can't make the model look better than it is. Step answers, notes and how the conversation went
-never train the model.
+future lists.
 """)
 
 

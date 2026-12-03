@@ -361,3 +361,9 @@ dbt debug
 `pbm/` (pharmacy benefit management) holds an AI-assisted prior authorization review built on this warehouse. A prior authorization is the plan's approval that a prescriber must get before certain drugs are covered. The policy lives in `pbm/config.yaml`; Claude reads the clinical note and extracts the facts the policy asks about; clear cases are approved by the system with a paper trail, and unclear or failing cases go to a nurse practitioner in a Streamlit dashboard. `pbm/data/` holds synthetic notes and the outputs of the first-pass pipeline (archived on branch `archive/pbm-v1`).
 
 Live reviewer dashboard: https://acahealth-rx-pa.streamlit.app/
+
+## post-discharge next steps demo
+
+`next_step/` helps a transitional care nurse decide whom to call after a hospital discharge, and what to do on the call. A logistic regression ranks the day's discharges by 30-day readmission risk into a call list. Ahead of the shift, a Claude agent reads each member's claims and pharmacy fills from the warehouse and drafts next steps with evidence. The nurse edits or drops each step, makes the call, and records whether it was needed, and that answer becomes a label for retraining the model. Calls only add care, so a misranked member costs a missed or wasted call, not a denial. See `next_step/README.md`.
+
+Live nurse app: https://acahealth-next-step.streamlit.app/
